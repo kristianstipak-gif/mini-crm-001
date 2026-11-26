@@ -58,5 +58,6 @@ Do not claim unperformed testing or invent development hours. Record actual time
 - A lightweight privacy notice is shown on first visit. The current implementation intentionally includes no analytics or marketing trackers; the notice describes only necessary browser storage used for admin authentication and remembering the notice.
 - Google Fonts are no longer loaded from a third-party runtime URL; system font stacks are used.
 - Internal GDPR preparation documents: docs/LEGAL-SETUP-CHECKLIST.md and docs/RECORD-OF-PROCESSING.md.
+- Backup and restore instructions: docs/BACKUP-RESTORE.md.
 
 **Important before routine production use:** the controller must approve the public contact email and legal notices, verify the actual cookie/storage inventory, review Supabase, Vercel and Cloudflare data-processing terms/subprocessors and transfer safeguards, and approve retention for accepted/completed records. Turnstile, email-based throttling and automated deletion are implemented; a successful human CAPTCHA submission still needs one controlled production test. The retention clock starts from the admin's recorded contact date; if no contact is recorded, from inquiry creation. The application does not send data-subject request notifications. These documents are implementation drafts, not legal advice or a certification of GDPR compliance.
