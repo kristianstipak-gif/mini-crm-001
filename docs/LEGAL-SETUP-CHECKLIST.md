@@ -32,6 +32,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [x] Cloudflare Turnstile integrován do veřejného formuláře; token se ověřuje serverově v Supabase přes Siteverify, nikoli pouze v prohlížeči.
 - [x] Rate limit: maximálně 3 odeslání po úspěšném ověření Turnstile na jednu normalizovanou e-mailovou adresu během 15 minut; ukládá se pouze SHA-256 hash e-mailu.
 - [x] Po změnách spuštěn Supabase Security Advisor. Zbývá záměrné upozornění na veřejný SECURITY DEFINER RPC submit_inquiry (veřejný formulář; serverově ověřuje Turnstile, validuje vstupy a omezuje frekvenci). Kontrola role administrátora byla přesunuta do neveřejného schématu private a ověřena přes RLS.
+- [x] Supabase Security Advisor znovu spuštěn po změnách: bez upozornění na RLS/granty, výkon ani health; zůstává pouze záměrný public submit_inquiry SECURITY DEFINER a plan-limited leaked-password protection.
 - [ ] Pravidelně kontrolovat Supabase Security Advisors a Vercel bezpečnostní logy.
 - [ ] Zkontrolovat zálohy a prakticky otestovat obnovu.
 - [x] Přímá oprávnění tabulek zúžena: anonymní role nemá přímý přístup; authenticated má pouze oprávnění potřebná pro CRM UI a RLS.
@@ -57,7 +58,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - Veřejný formulář shromažďuje jméno, společnost, e-mail, telefon, typ služby a popis.
 - Formulář používá Cloudflare Turnstile; databáze ověřuje token u Cloudflare server-to-server a odmítá chybné nebo prošlé tokeny.
 - Odeslání je omezeno na 3 odeslání po úspěšném ověření Turnstile na jednu e-mailovou adresu za 15 minut; nejde o IP rate limit.
-- Admin přístup je chráněn Supabase Auth, neveřejnou funkcí pro ověření role a RLS. Anonymní role nemá přímá oprávnění k CRM tabulkám.
+- Admin přístup je chráněn Supabase Auth, neveřejnou funkcí pro ověření role a RLS. Anonymní role nemá přímá oprávnění k CRM tabulkám. Starší frontend má bezpečný SECURITY INVOKER kompatibilní RPC wrapper, aby se přihlášení nerozbilo před dokončením nové produkční verze.
 - Supabase projekt je v regionu EU West (Irsko).
 - Hosting je na Vercel; konkrétní datové lokace je nutné ověřit podle aktuální konfigurace.
 - Analytické a marketingové integrace nejsou v kódu aplikace záměrně zapojeny.
@@ -67,3 +68,4 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - Vercel API přístup pro čtení deployment metadata vrací 403; produkční obsah je proto ověřen přímým načtením webových stránek, nikoli stavovým záznamem deploymentu.
 - Zbývá ruční test skutečným uživatelem: dokončit Turnstile a odeslat jednu testovací poptávku; následně ji smazat z administrace.
 - Zbývá ruční ověření administrátorského přihlášení a MFA; přístupové údaje ani druhý faktor nebyly v této relaci použity.
+- Nový frontend s přímým ověřením admin profilu a kontaktním e-mailem v patičce je uložen v GitHubu. GitHub hlásí Vercel check jako pending; aktuální Vercel připojení nemá k projektu mini-crm-001 přístup (v seznamu týmových projektů je pouze jarvis-ai-factory, původní ID projektu vrací 404 a pokus o deployment 403). Produkční nasazení proto nelze z tohoto připojení potvrdit ani ručně spustit.
