@@ -3,8 +3,8 @@
 Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o právní stanovisko ani náhradu individuální kontroly advokátem nebo pověřencem.
 
 ## A. Identifikace správce — blokuje ostré spuštění
-- [ ] Doplnit úplný název / jméno skutečného správce.
-- [ ] Doplnit IČO a sídlo / místo podnikání.
+- [ ] Potvrzeno podle dodaného IČO: Lukáš Huk, OSVČ.
+- [ ] IČO 74978578; sídlo / místo podnikání ještě ověřit a potvrdit (veřejné agregátory zobrazují rozdílné adresní údaje).
 - [ ] Doplnit funkční e-mail pro GDPR žádosti a běžný kontakt.
 - [ ] Potvrdit, zda je správcem firma, podnikatel nebo jiná osoba.
 - [ ] Pokud aplikaci provozuje dodavatel pro jinou firmu, smluvně určit role správce a zpracovatele.
