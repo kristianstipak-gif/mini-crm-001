@@ -13,28 +13,29 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [ ] Potvrdit účely a právní základy pro B2C i B2B kontakty.
 - [x] Potvrzeno: 12 měsíců od poslední komunikace; bez zaznamenané komunikace běží lhůta od vytvoření poptávky.
 - [x] Denní automatická retenční úloha nasazena přes Supabase Cron; maže neuzavřené stavy po 12 měsících a osiřelé zákaznické záznamy.
-- [ ] Stanovit pravidla pro zákaznická data po uzavření smlouvy a účetní doklady.
-- [ ] Pravidelně ověřovat historii běhů retenční úlohy a soulad skutečné praxe s retenčním plánem.
-- [ ] Vytvořit proces pro žádosti subjektů údajů; odpověď standardně do 1 měsíce.
-- [ ] Vytvořit postup pro incidenty a posouzení oznamovací povinnosti; případné oznámení dozorovému úřadu do 72 hodin, pokud jsou splněny podmínky GDPR.
+- [ ] Správce musí schválit retenční dobu pro přijaté a dokončené zakázky, smluvní dokumentaci a účetní doklady; automatické mazání těchto záznamů je záměrně vypnuté, dokud nebude schválen právní retenční plán.
+- [ ] Ověřit první skutečný běh retenční úlohy a dále pravidelně kontrolovat historii běhů; cron job je aktivní (denně 02:15 UTC), ale při poslední kontrole nebyl dostupný žádný záznam o jeho běhu.
+- [ ] Vytvořit proces pro žádosti subjektů údajů; odpověď standardně do 1 měsíce. Určit odpovědnou osobu, kanál žádostí, ověření identity a evidenci vyřízení.
+- [ ] Vytvořit postup pro incidenty, interní eskalaci a posouzení oznamovací povinnosti; případné oznámení dozorovému úřadu do 72 hodin, pokud jsou splněny podmínky GDPR.
 - [ ] Vést záznamy o činnostech zpracování, pokud se na správce vztahuje povinnost podle čl. 30 GDPR.
 
 ## C. Dodavatelé a předávání údajů
-- [ ] Zkontrolovat a archivovat DPA / zpracovatelské podmínky Supabase.
-- [ ] Zkontrolovat a archivovat DPA / zpracovatelské podmínky Vercel.
-- [ ] Zkontrolovat subdodavatele, regiony, zálohy, logy a retenční dobu.
+- [ ] Správcem potvrdit a archivovat DPA / zpracovatelské podmínky Supabase.
+- [ ] Správcem potvrdit a archivovat DPA / zpracovatelské podmínky Vercel.
+- [ ] Zkontrolovat subdodavatele, regiony, zálohy, logy a retenční dobu Supabase, Vercel a Cloudflare.
 - [ ] Posoudit případné předávání mimo EHP a odpovídající záruky.
 - [ ] Zkontrolovat, kdo má přístup k administraci a databázi; odebrat nepotřebné účty.
 
 ## D. Bezpečnost
 - [ ] Ochrana proti uniklým heslům v Supabase Auth zůstává vypnutá. Aktuální dokumentace Supabase uvádí tuto funkci pouze pro Pro a vyšší tarify; po případném upgradu ji zapnout v Auth settings.
-- [ ] Zapnout MFA pro administrátorský účet a účty poskytovatelů infrastruktury; vyžaduje osobní dokončení registrace druhého faktoru.
+- [ ] Zapnout MFA pro administrátorský účet a účty poskytovatelů infrastruktury; administrátorské rozhraní a přihlášení jsou vlastníkem ověřené, MFA faktor ale v Supabase Auth zatím není registrován. Aktivaci musí dokončit vlastník účtu v nastavení zabezpečení.
 - [x] Cloudflare Turnstile integrován do veřejného formuláře; token se ověřuje serverově v Supabase přes Siteverify, nikoli pouze v prohlížeči.
 - [x] Rate limit: maximálně 3 odeslání po úspěšném ověření Turnstile na jednu normalizovanou e-mailovou adresu během 15 minut; ukládá se pouze SHA-256 hash e-mailu.
 - [x] Po změnách spuštěn Supabase Security Advisor. Zbývá záměrné upozornění na veřejný SECURITY DEFINER RPC submit_inquiry (veřejný formulář; serverově ověřuje Turnstile, validuje vstupy a omezuje frekvenci). Kontrola role administrátora byla přesunuta do neveřejného schématu private a ověřena přes RLS.
 - [x] Supabase Security Advisor znovu spuštěn po změnách: bez upozornění na RLS/granty, výkon ani health; zůstává pouze záměrný public submit_inquiry SECURITY DEFINER a plan-limited leaked-password protection.
 - [ ] Pravidelně kontrolovat Supabase Security Advisors a Vercel bezpečnostní logy.
-- [ ] Zkontrolovat zálohy a prakticky otestovat obnovu.
+- [ ] Nastavit GitHub Actions secret `SUPABASE_DB_URL` a spustit workflow `Supabase database backup`; workflow je připravené v repozitáři, ale záloha není aktivní ani ověřená, dokud secret není nastaven a první běh neskončí úspěšně.
+- [ ] Stáhnout první zálohu do nezávislého šifrovaného úložiště a čtvrtletně otestovat obnovu.
 - [x] Přímá oprávnění tabulek zúžena: anonymní role nemá přímý přístup; authenticated má pouze oprávnění potřebná pro CRM UI a RLS.
 - [ ] Pravidelně revidovat přístupy a zásadu nejnižších oprávnění.
 - [ ] Nepoužívat reálné zákaznické údaje v testovacím prostředí bez odpovídajícího důvodu.
@@ -49,7 +50,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 
 ## F. Dokumenty na webu
 - [x] /ochrana-osobnich-udaju doplněna a živá stránka ověřena; právní obsah musí ještě schválit správce.
-- [ ] Ověřit /cookies proti skutečnému technickému auditu (cookies/HTTP storage nebyly fyzicky auditovány v anonymním prohlížeči).
+- [ ] Ověřit /cookies proti skutečnému technickému auditu všech cookies, localStorage/sessionStorage a HTTP response cookies; vizuální cookie banner byl otestován, úplný síťový audit zatím ne.
 - [x] /podminky doplněny a živá stránka ověřena; právní obsah musí ještě schválit správce.
 - [x] Odkazy na právní dokumenty jsou viditelné v patičce veřejné stránky.
 - [x] Text u formuláře je informační sdělení, nikoli marketingový souhlas.
@@ -69,3 +70,16 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - Zbývá ruční test skutečným uživatelem: dokončit Turnstile a odeslat jednu testovací poptávku; následně ji smazat z administrace.
 - Zbývá ruční ověření administrátorského přihlášení a MFA; přístupové údaje ani druhý faktor nebyly v této relaci použity.
 - Nový frontend s přímým ověřením admin profilu a kontaktním e-mailem v patičce je uložen v GitHubu. GitHub hlásí Vercel check jako pending; aktuální Vercel připojení nemá k projektu mini-crm-001 přístup (v seznamu týmových projektů je pouze jarvis-ai-factory, původní ID projektu vrací 404 a pokus o deployment 403). Produkční nasazení proto nelze z tohoto připojení potvrdit ani ručně spustit.
+
+
+## G. Zálohy a provozní připravenost — aktualizace 26. 11. 2026
+- [x] V repozitáři je připraven GitHub Actions workflow `.github/workflows/supabase-backup.yml`: týdenní a ruční export rolí, schématu a dat.
+- [ ] Workflow čeká na repository secret `SUPABASE_DB_URL`; do jeho nastavení a prvního úspěšného běhu se nesmí tvrdit, že automatické zálohy fungují.
+- [ ] GitHub artifact má 30denní retenci; stáhnout kopii mimo GitHub do šifrovaného úložiště.
+- [ ] Otestovat obnovu do odděleného Supabase projektu; produkční databázi nikdy netestovat destruktivní obnovou.
+- [x] Vlastník potvrdil funkčnost administrace; samostatný test CRUD administrace se proto neopakuje.
+- [ ] Pro veřejný formulář zbývá jeden řízený test se skutečně dokončeným lidským Turnstile ověřením.
+- [x] Supabase Security Advisor: bez upozornění na RLS/granty; zbývá záměrné upozornění na veřejný SECURITY DEFINER RPC `submit_inquiry` a omezení tarifu u ochrany proti uniklým heslům.
+- [x] Supabase Performance a Health Advisors: bez nálezů při poslední kontrole.
+- [x] Cron retenční úloha je aktivní, denně ve 02:15 UTC; historie běhů zatím nebyla potvrzena.
+- [ ] Správce musí schválit právní obsah, veřejný kontaktní e-mail a retenční pravidla pro dokončené zakázky.
