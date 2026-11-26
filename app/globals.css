@@ -4,3 +4,31 @@
 @media(max-width:900px){.hero{grid-template-columns:1fr;gap:48px;padding:65px 0}.heroCopy{max-width:600px}.stats{grid-template-columns:repeat(2,1fr)}.shell{padding:0 4vw}}@media(max-width:560px){.shell{padding:0 18px}.topbar{height:72px}.live{display:none}.hero{padding:48px 0 60px}.hero h1{font-size:44px;letter-spacing:-2px}.intro{font-size:14px}.trust{gap:12px;font-size:9px}.formPanel{padding:22px 17px}.formGrid{grid-template-columns:1fr;gap:15px}.full{grid-column:auto}.submitRow{grid-column:auto;align-items:flex-start;gap:12px;flex-direction:column}.stats{gap:9px}.stats article{padding:16px}.stats strong{font-size:30px}.stats article>span{font-size:8px}.dashboard{padding:43px 0 60px}.dashTitle{align-items:flex-start;gap:20px;flex-direction:column}.dashTitle h1{font-size:39px}.tablePanel{padding:19px 13px}.filters{flex-direction:column}.filters input,.filters select{max-width:none}.loginCard{padding:27px 22px}footer{font-size:8px;gap:10px;flex-wrap:wrap}}
 
 .recentPanel{background:#fff;border:1px solid var(--line);border-radius:9px;padding:23px 26px;margin:0 0 22px}.recentHeading{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:15px;border-bottom:1px solid var(--line)}.recentHeading .eyebrow{margin:0 0 7px}.recentHeading h2{font:700 19px var(--display);letter-spacing:-.5px;margin:0}.recentHeading>span{font:9px var(--mono);letter-spacing:1px;color:#87928a}.recentList{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}.recentItem{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #edf0ec}.recentPerson strong{display:block;font-size:11px}.recentPerson small{display:block;color:#89938c;font-size:10px;margin-top:5px}.recentStatus{white-space:nowrap;border-radius:30px;padding:6px 9px;font-size:9px}.recentEmpty{font-size:11px;color:#89938c;padding:12px 0 0}@media(max-width:560px){.recentPanel{padding:19px 15px}.recentList{grid-template-columns:1fr}.recentHeading h2{font-size:17px}.recentItem{padding:12px 0}}
+
+
+/* Legal information pages */
+.legalShell{max-width:900px;margin:0 auto;padding:38px 24px 90px;line-height:1.75;color:var(--ink)}
+.legalBack{display:inline-block;color:#52675b;text-decoration:none;font-size:12px;margin-bottom:42px}
+.legalShell h1{font:700 clamp(36px,5vw,54px)/1.1 var(--display);letter-spacing:-2px;margin:0 0 15px}
+.legalShell h2{font:700 20px var(--display);letter-spacing:-.5px;margin:34px 0 10px}
+.legalShell p,.legalShell li{font-size:14px;color:#5e6b63}
+.legalShell li{margin:7px 0}
+.legalLead{font-size:16px!important;max-width:700px;margin:0 0 28px}
+.legalNotice{background:#fff7e7;border:1px solid #f0dfbd;border-radius:8px;padding:16px 18px;color:#765c28;font-size:13px;line-height:1.65;margin:24px 0}
+.legalNotice strong{font:10px var(--mono);letter-spacing:1px}
+.legalShell a{color:#315d46;text-underline-offset:3px}
+.legalLinks{display:flex;flex-wrap:wrap;gap:18px;border-top:1px solid var(--line);padding-top:22px;margin-top:45px;font-size:12px}
+.legalTableWrap{overflow-x:auto}
+.legalTable{min-width:650px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.legalTable th,.legalTable td{padding:13px 14px;border-bottom:1px solid var(--line);font-size:11px;vertical-align:top}
+.legalTable th{background:#f7f8f5}
+.cookieNotice{position:fixed;z-index:1000;left:20px;right:20px;bottom:18px;max-width:1080px;margin:auto;background:#fff;border:1px solid #dfe5de;border-radius:12px;box-shadow:0 16px 60px #14251b24;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.cookieNoticeCopy{max-width:780px}
+.cookieNoticeCopy strong{font:700 13px var(--display)}
+.cookieNoticeCopy p{font-size:11px;line-height:1.6;color:#647168;margin:6px 0 0}
+.cookieNoticeCopy a{color:#315d46}
+.cookieNoticeButton{flex:0 0 auto;background:var(--green);color:white;border:0;border-radius:6px;padding:11px 20px;font-size:12px}
+.footerLegal{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+.footerLegal a,.footerLegal button{color:#718077;text-decoration:none;font:9px var(--mono);letter-spacing:.2px;background:none;border:0;padding:0;cursor:pointer}
+.footerLegal a:hover,.footerLegal button:hover{text-decoration:underline}
+@media(max-width:600px){.cookieNotice{left:10px;right:10px;bottom:10px;display:block;padding:15px}.cookieNoticeButton{margin-top:12px;width:100%}.legalShell{padding:25px 19px 65px}.legalBack{margin-bottom:30px}.legalShell p,.legalShell li{font-size:13px}.footerLegal{justify-content:flex-start;width:100%}footer{align-items:flex-start}}
