@@ -4,17 +4,17 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 
 ## A. Identifikace správce — blokuje ostré spuštění
 - [x] Potvrzeno podle dodaného IČO: Lukáš Huk, OSVČ, IČO 74978578.
-- [x] Adresa Teplická 28/35, 405 02 Děčín potvrzena zadavatelem.
-- [ ] Ověřit aktuální zápis adresy: veřejné zdroje si odporují; RES uvádí Teplickou 28/35 historicky do 6. 4. 2023, zatímco Živnostenský rejstřík je agregátory uváděn s adresou Prokopa Holého 813/12.
-- [ ] Doplnit funkční e-mail; ve veřejných zdrojích nebyl spolehlivě dohledán. Do té doby používat písemný kontakt na potvrzenou adresu pouze po ověření její aktuálnosti.
+- [x] Aktuální adresa potvrzena správcem: Teplická 27/29, 405 02 Děčín 2-Podmokly.
+- [ ] Doplnit funkční kontaktní e-mail správce; nebyl poskytnut ani spolehlivě veřejně ověřen. Do té doby jsou právní stránky uvedeny s písemným kontaktem na adresu.
 - [ ] Potvrdit, zda je správcem firma, podnikatel nebo jiná osoba.
 - [ ] Pokud aplikaci provozuje dodavatel pro jinou firmu, smluvně určit role správce a zpracovatele.
 
 ## B. Zpracování a retenční pravidla
 - [ ] Potvrdit účely a právní základy pro B2C i B2B kontakty.
-- [x] Navrženo a potvrzeno zadavatelem: 12 měsíců od poslední komunikace pro neuzavřené poptávky; nastavit provozní proces mazání.
+- [x] Potvrzeno: 12 měsíců od poslední komunikace; bez zaznamenané komunikace běží lhůta od vytvoření poptávky.
+- [x] Denní automatická retenční úloha nasazena přes Supabase Cron; maže neuzavřené stavy po 12 měsících a osiřelé zákaznické záznamy.
 - [ ] Stanovit pravidla pro zákaznická data po uzavření smlouvy a účetní doklady.
-- [ ] Nastavit pravidelnou kontrolu a mazání/anonymizaci. Aplikace zatím nemá automatickou retenční úlohu.
+- [ ] Pravidelně ověřovat historii běhů retenční úlohy a soulad skutečné praxe s retenčním plánem.
 - [ ] Vytvořit proces pro žádosti subjektů údajů; odpověď standardně do 1 měsíce.
 - [ ] Vytvořit postup pro incidenty a posouzení oznamovací povinnosti; případné oznámení dozorovému úřadu do 72 hodin, pokud jsou splněny podmínky GDPR.
 - [ ] Vést záznamy o činnostech zpracování, pokud se na správce vztahuje povinnost podle čl. 30 GDPR.
@@ -29,14 +29,15 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 ## D. Bezpečnost
 - [ ] Zapnout MFA pro administrátorské účty a poskytovatele infrastruktury.
 - [ ] Zapnout ochranu proti uniklým heslům v Supabase Auth, pokud je dostupná.
-- [ ] Doplnit CAPTCHA / Turnstile nebo odpovídající ochranu proti spamu a rate limiting.
+- [x] Cloudflare Turnstile integrován do veřejného formuláře; token se ověřuje serverově v Supabase přes Siteverify, nikoli pouze v prohlížeči.
+- [x] Rate limit: maximálně 3 úspěšná odeslání na jednu normalizovanou e-mailovou adresu během 15 minut; ukládá se pouze SHA-256 hash e-mailu.
 - [ ] Pravidelně kontrolovat Supabase Security Advisors a Vercel bezpečnostní logy.
 - [ ] Zkontrolovat zálohy a prakticky otestovat obnovu.
 - [ ] Zajistit zásadu nejnižších oprávnění a pravidelnou revizi přístupů.
 - [ ] Nepoužívat reálné zákaznické údaje v testovacím prostředí bez odpovídajícího důvodu.
 
 ## E. Cookies a webové technologie
-- [ ] Po nasazení provést audit cookies a localStorage/sessionStorage v anonymním okně i po přihlášení.
+- [ ] Po nasazení provést audit cookies a localStorage/sessionStorage v anonymním okně, při Turnstile ověření i po přihlášení.
 - [ ] Zkontrolovat síťové požadavky třetích stran a HTTP response cookies.
 - [ ] Pokud se přidá analytika/reklama, zablokovat její načítání do udělení souhlasu.
 - [ ] Zajistit stejně snadné odmítnutí jako přijetí a možnost odvolat souhlas.
@@ -52,9 +53,11 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 
 ## Aktuální stav aplikace
 - Veřejný formulář shromažďuje jméno, společnost, e-mail, telefon, typ služby a popis.
+- Formulář používá Cloudflare Turnstile; databáze ověřuje token u Cloudflare server-to-server a odmítá chybné nebo prošlé tokeny.
+- Odeslání je omezeno na 3 úspěšné poptávky na jednu e-mailovou adresu za 15 minut; nejde o IP rate limit.
 - Admin přístup je chráněn Supabase Auth a RLS.
 - Supabase projekt je v regionu EU West (Irsko).
 - Hosting je na Vercel; konkrétní datové lokace je nutné ověřit podle aktuální konfigurace.
 - Analytické a marketingové integrace nejsou v kódu aplikace záměrně zapojeny.
-- CAPTCHA/rate limiting a automatické retenční mazání zatím nejsou implementovány.
-- Právní stránky obsahují označená pole [DOPLNIT], dokud správce nepotvrdí skutečné údaje.
+- Turnstile, e-mailový rate limit a denní automatické mazání neuzavřených poptávek po 12 měsících jsou implementovány v databázi.
+- Kontaktní e-mail správce stále chybí; je třeba jej doplnit do právních stránek a zveřejnit.
