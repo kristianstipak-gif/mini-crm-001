@@ -1,12 +1,13 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import TurnstileWidget from "../components/TurnstileWidget";
 
 type Status = "new" | "contacted" | "offer_sent" | "accepted" | "completed" | "rejected";
 type Customer = { id: string; full_name: string; company: string | null; email: string; phone: string | null };
-type Inquiry = { id: string; customer_id: string; service_type: string; description: string; status: Status; created_at: string; updated_at: string; customers: Customer };
+type Inquiry = { id: string; customer_id: string; service_type: string; description: string; status: Status; created_at: string; updated_at: string; last_contacted_at: string | null; customers: Customer };
 const statuses: { value: Status; label: string }[] = [
   { value: "new", label: "Nová poptávka" }, { value: "contacted", label: "Kontaktován" },
   { value: "offer_sent", label: "Nabídka odeslána" }, { value: "accepted", label: "Přijato" },
@@ -30,6 +31,10 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [form, setForm] = useState({ full_name: "", company: "", email: "", phone: "", service_type: "", description: "" });
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+  const handleTurnstileToken = useCallback((token: string) => setTurnstileToken(token), []);
 
   useEffect(() => {
     try {
@@ -59,7 +64,7 @@ export default function Home() {
   async function loadInquiries() {
     setBusy(true);
     const { data, error: loadError } = await db().from("inquiries")
-      .select("id,customer_id,service_type,description,status,created_at,updated_at,customers(id,full_name,company,email,phone)")
+      .select("id,customer_id,service_type,description,status,created_at,updated_at,last_contacted_at,customers(id,full_name,company,email,phone)")
       .order("created_at", { ascending: false });
     setBusy(false);
     if (loadError) { setError(loadError.message); return; }
@@ -67,14 +72,20 @@ export default function Home() {
   }
 
   async function submitInquiry(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setBusy(true); setError(""); setNotice("");
+    e.preventDefault(); setError(""); setNotice("");
+    if (!turnstileToken) { setError("Dokončete ověření proti spamu před odesláním."); return; }
+    setBusy(true);
     try {
-      const { error: submitError } = await db().rpc("submit_inquiry", {
+      const { data, error: submitError } = await db().rpc("submit_inquiry", {
         p_full_name: form.full_name, p_company: form.company, p_email: form.email,
         p_phone: form.phone, p_service_type: form.service_type, p_description: form.description,
+        p_turnstile_token: turnstileToken,
       });
       if (submitError) throw submitError;
+      if (data === null) throw new Error("Z této e-mailové adresy lze odeslat nejvýše 3 poptávky během 15 minut. Zkuste to později.");
       setForm({ full_name: "", company: "", email: "", phone: "", service_type: "", description: "" });
+      setTurnstileToken("");
+      setTurnstileReset(value => value + 1);
       setNotice("Děkujeme. Vaše poptávka byla úspěšně odeslána. Brzy se vám ozveme.");
     } catch (e) { setError(e instanceof Error ? e.message : "Poptávku se nepodařilo odeslat."); }
     setBusy(false);
@@ -89,6 +100,11 @@ export default function Home() {
 
   async function updateStatus(id: string, status: Status) {
     const { error: updateError } = await db().from("inquiries").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+    if (updateError) setError(updateError.message); else await loadInquiries();
+  }
+
+  async function recordContact(item: Inquiry) {
+    const { error: updateError } = await db().from("inquiries").update({ last_contacted_at: new Date().toISOString() }).eq("id", item.id);
     if (updateError) setError(updateError.message); else await loadInquiries();
   }
 
@@ -143,10 +159,11 @@ export default function Home() {
       <label>Telefon<input type="tel" maxLength={40} value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="+420 000 000 000"/></label>
       <label className="full">Typ služby *<select required value={form.service_type} onChange={e=>setForm({...form,service_type:e.target.value})}><option value="">Vyberte službu</option>{["Konzultace","Realizace projektu","Technické řešení","Servis a podpora","Jiné"].map(x=><option key={x}>{x}</option>)}</select></label>
       <label className="full">Popis projektu *<textarea required minLength={10} maxLength={5000} rows={4} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Co potřebujete vyřešit? Přidejte důležité informace…"/></label>
-      <div className="full submitRow"><span>* Povinné údaje</span><button className="primary" disabled={busy}>{busy ? "Odesílám…" : "Odeslat poptávku"} <b>↗</b></button></div>
+      <div className="full"><TurnstileWidget siteKey={turnstileSiteKey} onToken={handleTurnstileToken} resetKey={turnstileReset}/>{!turnstileSiteKey && <p className="error">Ochrana formuláře není nakonfigurována. Odeslání je dočasně vypnuté.</p>}</div>
+      <div className="full submitRow"><span>* Povinné údaje</span><button className="primary" disabled={busy || !turnstileToken || !turnstileSiteKey}>{busy ? "Odesílám…" : "Odeslat poptávku"} <b>↗</b></button></div>
     </form>{notice && <p className="success">{notice}</p>}{error && <p className="error">{error}</p>}<p className="privacy">Odesláním berete na vědomí zpracování údajů za účelem vyřízení poptávky. Podrobnosti najdete v <Link href="/ochrana-osobnich-udaju">zásadách ochrany osobních údajů</Link>.</p></div></section>}
     {mode === "login" && <section className="loginWrap"><div className="loginCard"><p className="eyebrow">RESTRICTED ACCESS / 001</p><h1>Vítejte zpět.</h1><p className="muted">Přihlášení do zabezpečené administrace.</p><form onSubmit={login}><label>E-mail<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@firma.cz"/></label><label>Heslo<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••••"/></label><button className="primary wide" disabled={busy}>{busy?"Ověřuji…":"Přihlásit se ↗"}</button></form>{error&&<p className="error">{error}</p>}<button className="textButton" onClick={()=>{setMode("public");setError("");}}>← Zpět na formulář</button></div></section>}
-    {mode === "admin" && <section className="dashboard"><div className="dashTitle"><div><p className="eyebrow">OVERVIEW / CUSTOMER OPERATIONS</p><h1>Dashboard<span>.</span></h1><p className="muted">Přehled poptávek a vztahů se zákazníky.</p></div><button className="primary" onClick={exportCsv}>↓ Export CSV</button></div><div className="stats"><article><span>CELKEM POPTÁVEK</span><strong>{inquiries.length}</strong><small>Všechny evidované</small></article><article><span>NOVÉ POPTÁVKY</span><strong>{inquiries.filter(i=>i.status==="new").length}</strong><small>Čekají na reakci</small></article><article><span>AKTIVNÍ OBCHODY</span><strong>{active}</strong><small>Kontakt / nabídka / přijetí</small></article><article><span>DOKONČENO</span><strong>{completed}</strong><small>Uzavřené zakázky</small></article></div><section className="recentPanel"><div className="recentHeading"><div><p className="eyebrow">LATEST ACTIVITY</p><h2>Posledních 5 poptávek</h2></div><span>NEJNOVĚJŠÍ</span></div>{inquiries.slice(0,5).length===0?<p className="recentEmpty">Zatím zde nejsou žádné poptávky.</p>:<div className="recentList">{inquiries.slice(0,5).map(i=><article className="recentItem" key={i.id}><div className="recentPerson"><strong>{i.customers.full_name}</strong><small>{i.service_type} · {date(i.created_at)}</small></div><span className={"recentStatus status-"+i.status}>{statuses.find(s=>s.value===i.status)?.label}</span></article>)}</div>}</section><div className="tablePanel"><div className="tableHead"><div><p className="eyebrow">PIPELINE / LIVE DATA</p><h2>Poptávky <span>{filtered.length}</span></h2></div><button className="ghost" onClick={loadInquiries}>↻ Obnovit</button></div><div className="filters"><input aria-label="Hledat" placeholder="Hledat zákazníka, e-mail, službu…" value={search} onChange={e=>setSearch(e.target.value)}/><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Všechny stavy</option>{statuses.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></div><div className="tableScroll"><table><thead><tr><th>ZÁKAZNÍK</th><th>SLUŽBA</th><th>DATUM</th><th>STAV</th><th>AKCE</th></tr></thead><tbody>{filtered.map(i=><tr key={i.id}><td><strong>{i.customers.full_name}</strong><small>{i.customers.company || i.customers.email}</small></td><td>{i.service_type}<small className="description">{i.description}</small></td><td>{date(i.created_at)}</td><td><select className={"statusSelect status-"+i.status} value={i.status} onChange={e=>updateStatus(i.id,e.target.value as Status)}>{statuses.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></td><td><div className="actions"><button title="Upravit zákazníka" onClick={()=>updateCustomer(i)}>Upravit</button><button title="Smazat poptávku" className="dangerText" onClick={()=>deleteInquiry(i)}>Smazat</button></div></td></tr>)}</tbody></table>{filtered.length===0&&<div className="empty">{busy?"Načítám data…":"Žádné poptávky neodpovídají filtru."}</div>}</div></div><p className="dashFoot">Zobrazeno {filtered.length} z {inquiries.length} záznamů · Poslední aktualizace při načtení dat</p>{error&&<p className="error">{error}</p>}</section>}
-    <footer><span>MINI CRM 001</span><span className="footerLegal"><Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link><Link href="/cookies">Cookies</Link><Link href="/podminky">Podmínky</Link><button type="button" onClick={()=>window.dispatchEvent(new Event("mini-crm-open-cookie-notice"))}>Nastavení soukromí</button></span><span>SECURE WORKSPACE</span></footer>
+    {mode === "admin" && <section className="dashboard"><div className="dashTitle"><div><p className="eyebrow">OVERVIEW / CUSTOMER OPERATIONS</p><h1>Dashboard<span>.</span></h1><p className="muted">Přehled poptávek a vztahů se zákazníky.</p></div><button className="primary" onClick={exportCsv}>↓ Export CSV</button></div><div className="stats"><article><span>CELKEM POPTÁVEK</span><strong>{inquiries.length}</strong><small>Všechny evidované</small></article><article><span>NOVÉ POPTÁVKY</span><strong>{inquiries.filter(i=>i.status==="new").length}</strong><small>Čekají na reakci</small></article><article><span>AKTIVNÍ OBCHODY</span><strong>{active}</strong><small>Kontakt / nabídka / přijetí</small></article><article><span>DOKONČENO</span><strong>{completed}</strong><small>Uzavřené zakázky</small></article></div><section className="recentPanel"><div className="recentHeading"><div><p className="eyebrow">LATEST ACTIVITY</p><h2>Posledních 5 poptávek</h2></div><span>NEJNOVĚJŠÍ</span></div>{inquiries.slice(0,5).length===0?<p className="recentEmpty">Zatím zde nejsou žádné poptávky.</p>:<div className="recentList">{inquiries.slice(0,5).map(i=><article className="recentItem" key={i.id}><div className="recentPerson"><strong>{i.customers.full_name}</strong><small>{i.service_type} · {date(i.created_at)}</small></div><span className={"recentStatus status-"+i.status}>{statuses.find(s=>s.value===i.status)?.label}</span></article>)}</div>}</section><div className="tablePanel"><div className="tableHead"><div><p className="eyebrow">PIPELINE / LIVE DATA</p><h2>Poptávky <span>{filtered.length}</span></h2></div><button className="ghost" onClick={loadInquiries}>↻ Obnovit</button></div><div className="filters"><input aria-label="Hledat" placeholder="Hledat zákazníka, e-mail, službu…" value={search} onChange={e=>setSearch(e.target.value)}/><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Všechny stavy</option>{statuses.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></div><div className="tableScroll"><table><thead><tr><th>ZÁKAZNÍK</th><th>SLUŽBA</th><th>DATUM</th><th>STAV</th><th>AKCE</th></tr></thead><tbody>{filtered.map(i=><tr key={i.id}><td><strong>{i.customers.full_name}</strong><small>{i.customers.company || i.customers.email}</small></td><td>{i.service_type}<small className="description">{i.description}</small></td><td>{date(i.created_at)}</td><td><select className={"statusSelect status-"+i.status} value={i.status} onChange={e=>updateStatus(i.id,e.target.value as Status)}>{statuses.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></td><td><div className="actions"><button title="Zaznamenat poslední komunikaci pro retenční lhůtu" onClick={()=>recordContact(i)}>Kontakt</button><button title="Upravit zákazníka" onClick={()=>updateCustomer(i)}>Upravit</button><button title="Smazat poptávku" className="dangerText" onClick={()=>deleteInquiry(i)}>Smazat</button></div></td></tr>)}</tbody></table>{filtered.length===0&&<div className="empty">{busy?"Načítám data…":"Žádné poptávky neodpovídají filtru."}</div>}</div></div><p className="dashFoot">Zobrazeno {filtered.length} z {inquiries.length} záznamů · Poslední aktualizace při načtení dat</p>{error&&<p className="error">{error}</p>}</section>}
+    <footer><span>MINI CRM 001 · Lukáš Huk · IČO 74978578</span><span className="footerLegal"><Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link><Link href="/cookies">Cookies</Link><Link href="/podminky">Podmínky</Link><button type="button" onClick={()=>window.dispatchEvent(new Event("mini-crm-open-cookie-notice"))}>Nastavení soukromí</button></span><span>SECURE WORKSPACE</span></footer>
   </main>;
 }
