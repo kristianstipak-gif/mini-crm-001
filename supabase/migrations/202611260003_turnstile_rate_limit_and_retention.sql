@@ -28,6 +28,8 @@ create table if not exists private.inquiry_rate_limits (
 );
 alter table private.inquiry_rate_limits enable row level security;
 revoke all on table private.inquiry_rate_limits from public, anon, authenticated;
+drop policy if exists deny_all_direct_access on private.inquiry_rate_limits;
+create policy deny_all_direct_access on private.inquiry_rate_limits for all to public using (false) with check (false);
 
 create or replace function private.set_inquiry_updated_at()
 returns trigger
@@ -122,7 +124,7 @@ begin
   v_hostname := v_verification ->> 'hostname';
 
   if coalesce(v_verification ->> 'success', 'false') <> 'true'
-     or v_hostname not in ('mini-crm-001.vercel.app', 'mini-crm-001-kristianstipak-6469.vercel.app', 'localhost') then
+     or v_hostname not in ('mini-crm-001.vercel.app', 'mini-crm-001-kristianstipak-6469.vercel.app', 'mini-crm-001-git-main-kristianstipak-6469.vercel.app') then
     raise exception 'Ověření proti spamu nebylo úspěšné. Zkuste to znovu.';
   end if;
 
