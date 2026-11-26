@@ -4,7 +4,7 @@ Vyplňte a potvrďte skutečným správcem. Jde o pracovní šablonu, nikoli aut
 
 | Pole | Návrh / hodnota k ověření |
 |---|---|
-| Správce | [DOPLNIT název/jméno, IČO, adresa, kontakt] |
+| Správce | Lukáš Huk, IČO 74978578; adresa a kontakt k potvrzení. |
 | Název činnosti | Přijímání a správa obchodních poptávek |
 | Účely | Přijetí a vyřízení poptávky, komunikace, příprava nabídky, navazující smluvní vztah |
 | Kategorie subjektů | Zájemci o službu, zákazníci, kontaktní osoby firem |
