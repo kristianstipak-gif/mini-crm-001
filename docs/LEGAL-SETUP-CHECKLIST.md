@@ -28,9 +28,11 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 
 ## D. Bezpečnost
 - [ ] Zapnout MFA pro administrátorské účty a poskytovatele infrastruktury.
-- [ ] Zapnout ochranu proti uniklým heslům v Supabase Auth, pokud je dostupná.
+- [ ] Ochrana proti uniklým heslům v Supabase Auth zůstává vypnutá. Aktuální dokumentace Supabase uvádí tuto funkci pouze pro Pro a vyšší tarify; po případném upgradu ji zapnout v Auth settings.
+- [ ] Zapnout MFA pro administrátorský účet a účty poskytovatelů infrastruktury; vyžaduje osobní dokončení registrace druhého faktoru.
 - [x] Cloudflare Turnstile integrován do veřejného formuláře; token se ověřuje serverově v Supabase přes Siteverify, nikoli pouze v prohlížeči.
 - [x] Rate limit: maximálně 3 úspěšná odeslání na jednu normalizovanou e-mailovou adresu během 15 minut; ukládá se pouze SHA-256 hash e-mailu.
+- [x] Po změnách spuštěn Supabase Security Advisor. Zbývají záměrná upozornění na veřejný SECURITY DEFINER RPC submit_inquiry (veřejný formulář; serverově ověřuje Turnstile, validuje vstupy a omezuje frekvenci) a admin RPC is_admin (ověření role pro přihlášeného uživatele).
 - [ ] Pravidelně kontrolovat Supabase Security Advisors a Vercel bezpečnostní logy.
 - [ ] Zkontrolovat zálohy a prakticky otestovat obnovu.
 - [ ] Zajistit zásadu nejnižších oprávnění a pravidelnou revizi přístupů.
