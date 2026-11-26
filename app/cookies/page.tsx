@@ -16,7 +16,7 @@ return <main className="legalShell">
 <p>Pokud správce později přidá analytiku, personalizaci nebo reklamu, musí před jejich aktivací získat předchozí, svobodný a prokazatelný souhlas. Odmítnutí musí být stejně snadné jako souhlas a web musí fungovat i bez něj.</p>
 <h2>4. Jak změnit nebo vymazat úložiště</h2><p>Technické úložiště můžete vymazat v nastavení svého internetového prohlížeče. Vymazání autentizačního úložiště může způsobit odhlášení z administrace. Informační oznámení lze znovu zobrazit vymazáním dat webu v prohlížeči.</p>
 <h2>5. Právní informace a kontakt</h2><p>Technologie nezbytné pro poskytnutí výslovně vyžádané služby mohou být používány bez souhlasu v rozsahu stanoveném § 89 odst. 3 zákona č. 127/2005 Sb. Jakékoli další zpracování osobních údajů musí mít samostatný právní základ podle GDPR. Více informací o správci a právech naleznete v <Link href="/ochrana-osobnich-udaju">zásadách ochrany osobních údajů</Link>.</p>
-<p>Správce: Lukáš Huk, IČO 74978578; sídlo a kontaktní e-mail budou doplněny po potvrzení správcem..</p>
+<p>Správce: Lukáš Huk (OSVČ), IČO 74978578, Teplická 28/35, 405 02 Děčín. Veřejný kontaktní e-mail nebyl spolehlivě dohledán; písemné žádosti lze zaslat na uvedenou adresu.</p>
 <div className="legalLinks"><Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link><Link href="/podminky">Podmínky používání</Link><Link href="/">Zpět na formulář</Link></div>
 </main>;
 }
