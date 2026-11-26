@@ -31,7 +31,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [ ] Zapnout MFA pro administrátorský účet a účty poskytovatelů infrastruktury; vyžaduje osobní dokončení registrace druhého faktoru.
 - [x] Cloudflare Turnstile integrován do veřejného formuláře; token se ověřuje serverově v Supabase přes Siteverify, nikoli pouze v prohlížeči.
 - [x] Rate limit: maximálně 3 odeslání po úspěšném ověření Turnstile na jednu normalizovanou e-mailovou adresu během 15 minut; ukládá se pouze SHA-256 hash e-mailu.
-- [x] Po změnách spuštěn Supabase Security Advisor. Zbývají záměrná upozornění na veřejný SECURITY DEFINER RPC submit_inquiry (veřejný formulář; serverově ověřuje Turnstile, validuje vstupy a omezuje frekvenci) a admin RPC is_admin (ověření role pro přihlášeného uživatele).
+- [x] Po změnách spuštěn Supabase Security Advisor. Zbývá záměrné upozornění na veřejný SECURITY DEFINER RPC submit_inquiry (veřejný formulář; serverově ověřuje Turnstile, validuje vstupy a omezuje frekvenci). Kontrola role administrátora byla přesunuta do neveřejného schématu private a ověřena přes RLS.
 - [ ] Pravidelně kontrolovat Supabase Security Advisors a Vercel bezpečnostní logy.
 - [ ] Zkontrolovat zálohy a prakticky otestovat obnovu.
 - [x] Přímá oprávnění tabulek zúžena: anonymní role nemá přímý přístup; authenticated má pouze oprávnění potřebná pro CRM UI a RLS.
@@ -56,8 +56,8 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 ## Aktuální stav aplikace
 - Veřejný formulář shromažďuje jméno, společnost, e-mail, telefon, typ služby a popis.
 - Formulář používá Cloudflare Turnstile; databáze ověřuje token u Cloudflare server-to-server a odmítá chybné nebo prošlé tokeny.
-- Odeslání je omezeno na 3 úspěšné poptávky na jednu e-mailovou adresu za 15 minut; nejde o IP rate limit.
-- Admin přístup je chráněn Supabase Auth a RLS.
+- Odeslání je omezeno na 3 odeslání po úspěšném ověření Turnstile na jednu e-mailovou adresu za 15 minut; nejde o IP rate limit.
+- Admin přístup je chráněn Supabase Auth, neveřejnou funkcí pro ověření role a RLS. Anonymní role nemá přímá oprávnění k CRM tabulkám.
 - Supabase projekt je v regionu EU West (Irsko).
 - Hosting je na Vercel; konkrétní datové lokace je nutné ověřit podle aktuální konfigurace.
 - Analytické a marketingové integrace nejsou v kódu aplikace záměrně zapojeny.
