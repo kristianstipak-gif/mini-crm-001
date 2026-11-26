@@ -13,7 +13,7 @@ A lightweight Czech-language CRM for public service inquiries and internal custo
 - Admin sign-in with Supabase Auth.
 - Admin role is assigned by a database trigger only to `kristianstipak@gmail.com`.
 - RLS-protected customer and inquiry records.
-- Inquiry dashboard, status pipeline, search, CSV export, customer editing and confirmed deletion.
+- Dashboard KPIs, latest five inquiries, status pipeline, search, CSV export, customer editing and confirmed deletion.
 - Responsive layout.
 
 ## Architecture
@@ -33,7 +33,7 @@ The browser submits public inquiries only through `submit_inquiry()`, a SECURITY
 5. Deploy to Vercel and configure the same two environment variables for Production, Preview and Development.
 
 ## Database migration
-The migration is stored in `supabase/migrations/`. It creates the tables, enum, indexes, trigger, RPC functions and RLS policies. Do not expose a service-role key in the browser or repository.
+The migrations are stored in `supabase/migrations/`. Apply them in filename order. The first creates the tables, enum, indexes, trigger, RPC functions and RLS policies. The follow-up hardens public inquiry submission: anonymous users can call only the submission RPC, and an existing customer's saved contact details are not overwritten by a public form submission. Do not expose a service-role key in the browser or repository.
 
 ## Known limitations
 - Email notifications, AI-assisted replies and webhook automation are not included.
@@ -42,7 +42,7 @@ The migration is stored in `supabase/migrations/`. It creates the tables, enum, 
 - The admin account must be invited/created in Supabase Auth before first login.
 
 ## Verification
-Database migration was applied successfully in the connected Supabase project. Build and live browser acceptance tests must still be run against the deployed app before claiming production readiness.
+Database migrations were applied successfully in the connected Supabase project. The administrator account was created and confirmed. The public homepage and administrator sign-in/dashboard were manually checked by the project owner. Do not claim automated end-to-end coverage; no E2E suite is included.
 
 ## Delivery notes
 Do not claim unperformed testing or invent development hours. Record actual time spent separately.
