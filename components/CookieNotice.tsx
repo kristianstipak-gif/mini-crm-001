@@ -17,8 +17,7 @@ export default function CookieNotice() {
   if (!visible) return null;
   return <aside className="cookieNotice" role="region" aria-label="Informace o cookies a úložišti">
     <div className="cookieNoticeCopy"><strong>Soukromí a cookies</strong><p>
-      V této verzi používáme pouze technicky nezbytné úložiště pro přihlášení do administrace
-      a zapamatování tohoto oznámení. Analytické ani marketingové cookies nejsou aktivní.
+      Používáme nezbytné úložiště pro přihlášení do administrace a zapamatování tohoto oznámení. Formulář navíc používá Cloudflare Turnstile k ochraně proti automatizovanému spamu. Analytické ani marketingové cookies nejsou aktivní.
       Více v <a href="/cookies">informacích o cookies</a> a
       <a href="/ochrana-osobnich-udaju"> zásadách ochrany osobních údajů</a>.
     </p></div>
