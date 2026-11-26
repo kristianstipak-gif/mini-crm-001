@@ -43,7 +43,7 @@ The migrations are stored in `supabase/migrations/`. Apply them in filename orde
 - Customer edits currently use simple browser prompts; a dedicated edit modal would be a good next iteration.
 - No automated end-to-end test suite is included yet.
 - A weekly/manual database backup workflow is provided in `.github/workflows/supabase-backup.yml`; it remains inactive until the repository secret `SUPABASE_DB_URL` is configured. GitHub artifacts are retained for 30 days and do not include Supabase Storage objects.
-- The admin account must be invited/created in Supabase Auth before first login.
+- For a fresh deployment only: create/invite the administrator in Supabase Auth before first login; the current production administrator already exists and has been verified by the owner.
 
 ## Verification
 Database migrations were applied successfully in the connected Supabase project. The administrator account was created and the project owner confirmed that admin sign-in and the admin interface work. The public homepage and public legal pages were smoke-tested. An invalid Turnstile token was rejected without creating a record. A real human Turnstile pass and end-to-end public inquiry submission have not yet been confirmed. Do not claim automated end-to-end coverage; no E2E suite is included.
