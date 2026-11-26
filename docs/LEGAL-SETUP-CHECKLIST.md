@@ -3,15 +3,16 @@
 Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o právní stanovisko ani náhradu individuální kontroly advokátem nebo pověřencem.
 
 ## A. Identifikace správce — blokuje ostré spuštění
-- [ ] Potvrzeno podle dodaného IČO: Lukáš Huk, OSVČ.
-- [ ] IČO 74978578; sídlo / místo podnikání ještě ověřit a potvrdit (veřejné agregátory zobrazují rozdílné adresní údaje).
-- [ ] Doplnit funkční e-mail pro GDPR žádosti a běžný kontakt.
+- [x] Potvrzeno podle dodaného IČO: Lukáš Huk, OSVČ, IČO 74978578.
+- [x] Adresa Teplická 28/35, 405 02 Děčín potvrzena zadavatelem.
+- [ ] Ověřit aktuální zápis adresy: veřejné zdroje si odporují; RES uvádí Teplickou 28/35 historicky do 6. 4. 2023, zatímco Živnostenský rejstřík je agregátory uváděn s adresou Prokopa Holého 813/12.
+- [ ] Doplnit funkční e-mail; ve veřejných zdrojích nebyl spolehlivě dohledán. Do té doby používat písemný kontakt na potvrzenou adresu pouze po ověření její aktuálnosti.
 - [ ] Potvrdit, zda je správcem firma, podnikatel nebo jiná osoba.
 - [ ] Pokud aplikaci provozuje dodavatel pro jinou firmu, smluvně určit role správce a zpracovatele.
 
 ## B. Zpracování a retenční pravidla
 - [ ] Potvrdit účely a právní základy pro B2C i B2B kontakty.
-- [ ] Stanovit konkrétní retenční lhůtu pro neuzavřené poptávky.
+- [x] Navrženo a potvrzeno zadavatelem: 12 měsíců od poslední komunikace pro neuzavřené poptávky; nastavit provozní proces mazání.
 - [ ] Stanovit pravidla pro zákaznická data po uzavření smlouvy a účetní doklady.
 - [ ] Nastavit pravidelnou kontrolu a mazání/anonymizaci. Aplikace zatím nemá automatickou retenční úlohu.
 - [ ] Vytvořit proces pro žádosti subjektů údajů; odpověď standardně do 1 měsíce.
