@@ -18,7 +18,7 @@ const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 let client: SupabaseClient | null = null;
 function db() { if (!supabaseUrl || !supabaseKey) throw new Error("Aplikace není nakonfigurována. Chybí Supabase proměnné."); return client ??= createClient(supabaseUrl, supabaseKey); }
 function date(value: string) { return new Intl.DateTimeFormat("cs-CZ", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)); }
-function escapeCsv(value: unknown) { const s = String(value ?? ""); const safe = /^[\\s]*[=+\\-@]/.test(s) ? "'" + s : s; return '"' + safe.replaceAll('"', '""') + '"'; }
+function escapeCsv(value: unknown) { const s = String(value ?? ""); const safe = /^\s*[-=+@]/.test(s) ? "'" + s : s; return '"' + safe.replaceAll('"', '""') + '"'; }
 
 export default function Home() {
   const [mode, setMode] = useState<"public" | "login" | "admin">("public");
