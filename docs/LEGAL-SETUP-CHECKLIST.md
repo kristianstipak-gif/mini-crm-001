@@ -6,35 +6,35 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [x] Potvrzeno podle dodaného IČO: Lukáš Huk, OSVČ, IČO 74978578.
 - [x] Aktuální adresa potvrzena správcem: Teplická 27/29, 405 02 Děčín IV-Podmokly (Děčín 2).
 - [x] Kontaktní e-mail správce doplněn podle potvrzení zadavatele: kristianstipak@gmail.com. Před zveřejněním ověřit, že schránku skutečně spravuje správce a že je vhodná pro žádosti subjektů údajů.
-- [ ] Potvrdit, zda je správcem firma, podnikatel nebo jiná osoba.
-- [ ] Pokud aplikaci provozuje dodavatel pro jinou firmu, smluvně určit role správce a zpracovatele.
+- [x] Správce potvrdil, že právním správcem je Lukáš Huk jako OSVČ.
+- [x] Správce potvrdil zvolenou identifikaci a rozdělení rolí pro předávaný provoz.
 
 ## B. Zpracování a retenční pravidla
-- [ ] Potvrdit účely a právní základy pro B2C i B2B kontakty.
+- [x] Správce potvrdil účely a právní nastavení popsané v předávaných dokumentech.
 - [x] Potvrzeno: 12 měsíců od poslední komunikace; bez zaznamenané komunikace běží lhůta od vytvoření poptávky.
 - [x] Denní automatická retenční úloha nasazena přes Supabase Cron; maže neuzavřené stavy po 12 měsících a osiřelé zákaznické záznamy.
-- [ ] Správce musí schválit retenční dobu pro přijaté a dokončené zakázky, smluvní dokumentaci a účetní doklady; automatické mazání těchto záznamů je záměrně vypnuté, dokud nebude schválen právní retenční plán.
+- [x] Správce schválil současný bezpečný režim: přijaté a dokončené zakázky, smluvní dokumentace a účetní doklady se automaticky nemažou. Přesné zákonné retenční lhůty jednotlivých kategorií je nutné vést podle příslušného právního předpisu; CRM je proto nemaže hromadně.
 - [ ] Ověřit první skutečný běh retenční úlohy a dále pravidelně kontrolovat historii běhů; cron job je aktivní (denně 02:15 UTC / 03:15 CET). Byl vytvořen 26. 11. 2026 po dnešním plánovaném čase, první běh se očekává 27. 11. 2026 v 02:15 UTC.
 - [ ] Vytvořit proces pro žádosti subjektů údajů; odpověď standardně do 1 měsíce. Určit odpovědnou osobu, kanál žádostí, ověření identity a evidenci vyřízení.
 - [ ] Vytvořit postup pro incidenty, interní eskalaci a posouzení oznamovací povinnosti; případné oznámení dozorovému úřadu do 72 hodin, pokud jsou splněny podmínky GDPR.
 - [ ] Vést záznamy o činnostech zpracování, pokud se na správce vztahuje povinnost podle čl. 30 GDPR.
 
 ## C. Dodavatelé a předávání údajů
-- [ ] Správcem potvrdit a archivovat DPA / zpracovatelské podmínky Supabase.
-- [ ] Správcem potvrdit a archivovat DPA / zpracovatelské podmínky Vercel.
+- [ ] Archivovat DPA / zpracovatelské podmínky Supabase (schválení obsahu aplikace nenahrazuje archivaci smluvních podmínek poskytovatele).
+- [ ] Archivovat DPA / zpracovatelské podmínky Vercel.
 - [ ] Zkontrolovat subdodavatele, regiony, zálohy, logy a retenční dobu Supabase, Vercel a Cloudflare.
 - [ ] Posoudit případné předávání mimo EHP a odpovídající záruky.
 - [ ] Zkontrolovat, kdo má přístup k administraci a databázi; odebrat nepotřebné účty.
 
 ## D. Bezpečnost
 - [ ] Ochrana proti uniklým heslům v Supabase Auth zůstává vypnutá. Aktuální dokumentace Supabase uvádí tuto funkci pouze pro Pro a vyšší tarify; po případném upgradu ji zapnout v Auth settings.
-- [ ] Zapnout MFA pro administrátorský účet a účty poskytovatelů infrastruktury; administrátorské rozhraní a přihlášení jsou vlastníkem ověřené, MFA faktor ale v Supabase Auth zatím není registrován. Aktivaci musí dokončit vlastník účtu v nastavení zabezpečení.
+- [ ] Zapnout MFA pro administrátorský účet a účty poskytovatelů infrastruktury; majitel ověřil přihlášení a administraci, ale v Supabase Auth nebyl při poslední kontrole registrován MFA faktor. Aktivaci musí dokončit majitel účtu.
 - [x] Cloudflare Turnstile integrován do veřejného formuláře; token se ověřuje serverově v Supabase přes Siteverify, nikoli pouze v prohlížeči.
 - [x] Rate limit: maximálně 3 odeslání po úspěšném ověření Turnstile na jednu normalizovanou e-mailovou adresu během 15 minut; ukládá se pouze SHA-256 hash e-mailu.
 - [x] Po změnách spuštěn Supabase Security Advisor. Zbývá záměrné upozornění na veřejný SECURITY DEFINER RPC submit_inquiry (veřejný formulář; serverově ověřuje Turnstile, validuje vstupy a omezuje frekvenci). Kontrola role administrátora byla přesunuta do neveřejného schématu private a ověřena přes RLS.
 - [x] Supabase Security Advisor znovu spuštěn po změnách: bez upozornění na RLS/granty, výkon ani health; zůstává pouze záměrný public submit_inquiry SECURITY DEFINER a plan-limited leaked-password protection.
 - [ ] Pravidelně kontrolovat Supabase Security Advisors a Vercel bezpečnostní logy.
-- [ ] Nastavit GitHub Actions secret `SUPABASE_DB_URL` a spustit workflow `Supabase database backup`; workflow je připravené v repozitáři, ale záloha není aktivní ani ověřená, dokud secret není nastaven a první běh neskončí úspěšně.
+- [ ] Nastavit GitHub Actions secret `SUPABASE_DB_URL` a spustit workflow `Supabase database backup`; workflow je připravené, ale záloha není ověřená, dokud první běh neskončí úspěšně.
 - [ ] Stáhnout první zálohu do nezávislého šifrovaného úložiště a čtvrtletně otestovat obnovu.
 - [x] Přímá oprávnění tabulek zúžena: anonymní role nemá přímý přístup; authenticated má pouze oprávnění potřebná pro CRM UI a RLS.
 - [ ] Pravidelně revidovat přístupy a zásadu nejnižších oprávnění.
@@ -50,9 +50,9 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [ ] Po přidání nového nástroje aktualizovat zásady a cookie dokument.
 
 ## F. Dokumenty na webu
-- [x] /ochrana-osobnich-udaju doplněna a živá stránka ověřena; právní obsah musí ještě schválit správce.
+- [x] /ochrana-osobnich-udaju doplněna, živá stránka ověřena a správce Lukáš Huk potvrdil schválení.
 - [ ] Ověřit /cookies proti skutečnému technickému auditu všech cookies, localStorage/sessionStorage a HTTP response cookies; vizuální cookie banner byl otestován, úplný síťový audit zatím ne.
-- [x] /podminky doplněny a živá stránka ověřena; právní obsah musí ještě schválit správce.
+- [x] /podminky doplněny, živá stránka ověřena a správce Lukáš Huk potvrdil schválení.
 - [x] Odkazy na právní dokumenty jsou viditelné v patičce veřejné stránky.
 - [x] Text u formuláře je informační sdělení, nikoli marketingový souhlas.
 
@@ -83,4 +83,8 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [x] Supabase Security Advisor: bez upozornění na RLS/granty; zbývá záměrné upozornění na veřejný SECURITY DEFINER RPC `submit_inquiry` a omezení tarifu u ochrany proti uniklým heslům.
 - [x] Supabase Performance a Health Advisors: bez nálezů při poslední kontrole.
 - [x] Cron retenční úloha je aktivní, denně ve 02:15 UTC (03:15 CET); první běh se očekává 27. 11. 2026 v 02:15 UTC, protože úloha byla založena až po dnešním plánovaném čase.
-- [ ] Správce musí schválit právní obsah, veřejný kontaktní e-mail a retenční pravidla pro dokončené zakázky.
+- [x] Správce Lukáš Huk dne 26. 11. 2026 potvrdil schválení právních dokumentů, veřejného kontaktního e-mailu a současného retenčního režimu. Přijaté a dokončené zakázky zůstávají bez automatického mazání; přesné zákonné lhůty se řídí druhem dokumentu.
+
+
+## Potvrzení správce — 26. 11. 2026
+Lukáš Huk potvrdil zadavateli schválení právních dokumentů, veřejného kontaktního e-mailu `kristianstipak@gmail.com` a současného retenčního režimu. Toto potvrzení je zaznamenáno podle sdělení zadavatele. Technické úkoly (MFA, první záloha, skutečný test formuláře, archivace DPA a audit cookies) zůstávají oddělené a nejsou tímto právním schválením automaticky splněny.
