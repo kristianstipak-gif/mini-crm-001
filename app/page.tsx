@@ -1,0 +1,151 @@
+"use client";
+
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
+
+type Status = "new" | "contacted" | "offer_sent" | "accepted" | "completed" | "rejected";
+type Customer = { id: string; full_name: string; company: string | null; email: string; phone: string | null };
+type Inquiry = { id: string; customer_id: string; service_type: string; description: string; status: Status; created_at: string; updated_at: string; customers: Customer };
+const statuses: { value: Status; label: string }[] = [
+  { value: "new", label: "Nová poptávka" }, { value: "contacted", label: "Kontaktován" },
+  { value: "offer_sent", label: "Nabídka odeslána" }, { value: "accepted", label: "Přijato" },
+  { value: "completed", label: "Dokončeno" }, { value: "rejected", label: "Zamítnuto" },
+];
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+let client: SupabaseClient | null = null;
+function db() { if (!supabaseUrl || !supabaseKey) throw new Error("Aplikace není nakonfigurována. Chybí Supabase proměnné."); return client ??= createClient(supabaseUrl, supabaseKey); }
+function date(value: string) { return new Intl.DateTimeFormat("cs-CZ", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)); }
+function escapeCsv(value: unknown) { const s = String(value ?? ""); return '"' + s.replaceAll('"', '""') + '"'; }
+
+export default function Home() {
+  const [mode, setMode] = useState<"public" | "login" | "admin">("public");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [form, setForm] = useState({ full_name: "", company: "", email: "", phone: "", service_type: "", description: "" });
+
+  useEffect(() => {
+    try {
+      const supa = db();
+      supa.auth.getSession().then(async ({ data }) => {
+        if (data.session) await enterAdmin();
+      });
+      const { data: listener } = supa.auth.onAuthStateChange((_event, session) => {
+        if (!session) { setMode("public"); setInquiries([]); }
+      });
+      return () => listener.subscription.unsubscribe();
+    } catch (e) { setError(e instanceof Error ? e.message : "Chyba konfigurace."); }
+  }, []);
+
+  async function enterAdmin() {
+    const supa = db();
+    const { data, error: roleError } = await supa.rpc("is_admin");
+    if (roleError || data !== true) {
+      await supa.auth.signOut();
+      setError("Tento účet nemá administrátorská oprávnění.");
+      setMode("login");
+      return;
+    }
+    setError(""); setMode("admin"); await loadInquiries();
+  }
+
+  async function loadInquiries() {
+    setBusy(true);
+    const { data, error: loadError } = await db().from("inquiries")
+      .select("id,customer_id,service_type,description,status,created_at,updated_at,customers(id,full_name,company,email,phone)")
+      .order("created_at", { ascending: false });
+    setBusy(false);
+    if (loadError) { setError(loadError.message); return; }
+    setInquiries((data ?? []) as unknown as Inquiry[]);
+  }
+
+  async function submitInquiry(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setBusy(true); setError(""); setNotice("");
+    try {
+      const { error: submitError } = await db().rpc("submit_inquiry", {
+        p_full_name: form.full_name, p_company: form.company, p_email: form.email,
+        p_phone: form.phone, p_service_type: form.service_type, p_description: form.description,
+      });
+      if (submitError) throw submitError;
+      setForm({ full_name: "", company: "", email: "", phone: "", service_type: "", description: "" });
+      setNotice("Děkujeme. Vaše poptávka byla úspěšně odeslána. Brzy se vám ozveme.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Poptávku se nepodařilo odeslat."); }
+    setBusy(false);
+  }
+
+  async function login(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setBusy(true); setError("");
+    const { error: loginError } = await db().auth.signInWithPassword({ email, password });
+    if (loginError) { setError("Přihlášení se nezdařilo. Zkontrolujte e-mail a heslo."); setBusy(false); return; }
+    await enterAdmin(); setBusy(false);
+  }
+
+  async function updateStatus(id: string, status: Status) {
+    const { error: updateError } = await db().from("inquiries").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+    if (updateError) setError(updateError.message); else await loadInquiries();
+  }
+
+  async function deleteInquiry(item: Inquiry) {
+    if (!window.confirm("Opravdu chcete tuto poptávku trvale smazat?")) return;
+    const { error: deleteError } = await db().from("inquiries").delete().eq("id", item.id);
+    if (deleteError) { setError(deleteError.message); return; }
+    const { count } = await db().from("inquiries").select("id", { count: "exact", head: true }).eq("customer_id", item.customer_id);
+    if (count === 0) await db().from("customers").delete().eq("id", item.customer_id);
+    await loadInquiries();
+  }
+
+  async function updateCustomer(item: Inquiry) {
+    const name = window.prompt("Jméno a příjmení:", item.customers.full_name);
+    if (name === null) return;
+    const emailValue = window.prompt("E-mail:", item.customers.email);
+    if (emailValue === null) return;
+    const phone = window.prompt("Telefon:", item.customers.phone ?? "");
+    if (phone === null) return;
+    const company = window.prompt("Společnost:", item.customers.company ?? "");
+    if (company === null) return;
+    const { error: updateError } = await db().from("customers").update({
+      full_name: name.trim(), email: emailValue.trim().toLowerCase(), phone: phone.trim() || null,
+      company: company.trim() || null, updated_at: new Date().toISOString(),
+    }).eq("id", item.customer_id);
+    if (updateError) setError(updateError.message); else await loadInquiries();
+  }
+
+  function exportCsv() {
+    const rows = [["Datum","Jméno","Společnost","E-mail","Telefon","Služba","Popis","Stav"],
+      ...filtered.map(i => [date(i.created_at),i.customers.full_name,i.customers.company,i.customers.email,i.customers.phone,i.service_type,i.description,statuses.find(s=>s.value===i.status)?.label])];
+    const csv = "\uFEFF" + rows.map(row => row.map(escapeCsv).join(";")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    const a = document.createElement("a"); a.href = url; a.download = "mini-crm-poptavky.csv"; a.click(); URL.revokeObjectURL(url);
+  }
+
+  const filtered = useMemo(() => inquiries.filter(i => {
+    const matchStatus = filter === "all" || i.status === filter;
+    const q = search.trim().toLocaleLowerCase("cs");
+    const haystack = [i.customers.full_name,i.customers.company,i.customers.email,i.customers.phone,i.service_type,i.description].filter(Boolean).join(" ").toLocaleLowerCase("cs");
+    return matchStatus && (!q || haystack.includes(q));
+  }), [inquiries, filter, search]);
+  const active = inquiries.filter(i => ["contacted","offer_sent","accepted"].includes(i.status)).length;
+  const completed = inquiries.filter(i => i.status === "completed").length;
+
+  return <main className="shell">
+    <header className="topbar"><a className="brand" href="/" onClick={e=>{e.preventDefault();setMode("public");setError("");setNotice("");}}><span className="brandMark">M</span><span>mini<span className="brandLight">CRM</span><small>001 / CUSTOMER WORKSPACE</small></span></a><div className="topActions"><span className="live"><i/> SYSTÉM ONLINE</span>{mode === "admin" ? <button className="ghost" onClick={async()=>{await db().auth.signOut();setMode("public");}}>Odhlásit</button> : <button className="ghost" onClick={()=>{setMode("login");setError("");}}>Administrace ↗</button>}</div></header>
+    {mode === "public" && <section className="hero"><div className="heroCopy"><p className="eyebrow">JEDNODUŠE. PŘEHLEDNĚ. POD KONTROLOU.</p><h1>Dobré projekty<br/><em>začínají rozhovorem.</em></h1><p className="intro">Popište nám, co potřebujete. Vaši poptávku bezpečně zaevidujeme a ozveme se vám s dalším postupem.</p><div className="trust"><span>01 / Přímé zadání</span><span>02 / Rychlá reakce</span><span>03 / Osobní přístup</span></div></div><div className="formPanel"><div className="panelHead"><div><p className="eyebrow">NOVÁ POPTÁVKA</p><h2>Řekněte nám o projektu</h2></div><span className="step">01 — 06</span></div><form onSubmit={submitInquiry} className="formGrid">
+      <label>Jméno a příjmení *<input required minLength={2} maxLength={120} value={form.full_name} onChange={e=>setForm({...form,full_name:e.target.value})} placeholder="Jan Novák"/></label>
+      <label>Společnost<input maxLength={160} value={form.company} onChange={e=>setForm({...form,company:e.target.value})} placeholder="Název společnosti"/></label>
+      <label>E-mail *<input required type="email" maxLength={254} value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="jan@email.cz"/></label>
+      <label>Telefon<input type="tel" maxLength={40} value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="+420 000 000 000"/></label>
+      <label className="full">Typ služby *<select required value={form.service_type} onChange={e=>setForm({...form,service_type:e.target.value})}><option value="">Vyberte službu</option>{["Konzultace","Realizace projektu","Technické řešení","Servis a podpora","Jiné"].map(x=><option key={x}>{x}</option>)}</select></label>
+      <label className="full">Popis projektu *<textarea required minLength={10} maxLength={5000} rows={4} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Co potřebujete vyřešit? Přidejte důležité informace…"/></label>
+      <div className="full submitRow"><span>* Povinné údaje</span><button className="primary" disabled={busy}>{busy ? "Odesílám…" : "Odeslat poptávku"} <b>↗</b></button></div>
+    </form>{notice && <p className="success">{notice}</p>}{error && <p className="error">{error}</p>}<p className="privacy">Odesláním souhlasíte se zpracováním údajů za účelem vyřízení poptávky.</p></div></section>}
+    {mode === "login" && <section className="loginWrap"><div className="loginCard"><p className="eyebrow">RESTRICTED ACCESS / 001</p><h1>Vítejte zpět.</h1><p className="muted">Přihlášení do zabezpečené administrace.</p><form onSubmit={login}><label>E-mail<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@firma.cz"/></label><label>Heslo<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••••"/></label><button className="primary wide" disabled={busy}>{busy?"Ověřuji…":"Přihlásit se ↗"}</button></form>{error&&<p className="error">{error}</p>}<button className="textButton" onClick={()=>{setMode("public");setError("");}}>← Zpět na formulář</button></div></section>}
+    {mode === "admin" && <section className="dashboard"><div className="dashTitle"><div><p className="eyebrow">OVERVIEW / CUSTOMER OPERATIONS</p><h1>Dashboard<span>.</span></h1><p className="muted">Přehled poptávek a vztahů se zákazníky.</p></div><button className="primary" onClick={exportCsv}>↓ Export CSV</button></div><div className="stats"><article><span>CELKEM POPTÁVEK</span><strong>{inquiries.length}</strong><small>Všechny evidované</small></article><article><span>NOVÉ POPTÁVKY</span><strong>{inquiries.filter(i=>i.status==="new").length}</strong><small>Čekají na reakci</small></article><article><span>AKTIVNÍ OBCHODY</span><strong>{active}</strong><small>Kontakt / nabídka / přijetí</small></article><article><span>DOKONČENO</span><strong>{completed}</strong><small>Uzavřené zakázky</small></article></div><div className="tablePanel"><div className="tableHead"><div><p className="eyebrow">PIPELINE / LIVE DATA</p><h2>Poptávky <span>{filtered.length}</span></h2></div><button className="ghost" onClick={loadInquiries}>↻ Obnovit</button></div><div className="filters"><input aria-label="Hledat" placeholder="Hledat zákazníka, e-mail, službu…" value={search} onChange={e=>setSearch(e.target.value)}/><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Všechny stavy</option>{statuses.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></div><div className="tableScroll"><table><thead><tr><th>ZÁKAZNÍK</th><th>SLUŽBA</th><th>DATUM</th><th>STAV</th><th>AKCE</th></tr></thead><tbody>{filtered.map(i=><tr key={i.id}><td><strong>{i.customers.full_name}</strong><small>{i.customers.company || i.customers.email}</small></td><td>{i.service_type}<small className="description">{i.description}</small></td><td>{date(i.created_at)}</td><td><select className={"statusSelect status-"+i.status} value={i.status} onChange={e=>updateStatus(i.id,e.target.value as Status)}>{statuses.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></td><td><div className="actions"><button title="Upravit zákazníka" onClick={()=>updateCustomer(i)}>Upravit</button><button title="Smazat poptávku" className="dangerText" onClick={()=>deleteInquiry(i)}>Smazat</button></div></td></tr>)}</tbody></table>{filtered.length===0&&<div className="empty">{busy?"Načítám data…":"Žádné poptávky neodpovídají filtru."}</div>}</div></div><p className="dashFoot">Zobrazeno {filtered.length} z {inquiries.length} záznamů · Poslední aktualizace při načtení dat</p>{error&&<p className="error">{error}</p>}</section>}
+    <footer><span>MINI CRM 001</span><span>BUILT FOR CLARITY <b>·</b> {new Date().getFullYear()}</span><span>SECURE WORKSPACE</span></footer>
+  </main>;
+}
