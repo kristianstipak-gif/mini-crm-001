@@ -51,8 +51,19 @@ export default function Home() {
 
   async function enterAdmin() {
     const supa = db();
-    const { data, error: roleError } = await supa.rpc("is_admin");
-    if (roleError || data !== true) {
+    const { data: userResult, error: userError } = await supa.auth.getUser();
+    if (userError || !userResult.user) {
+      await supa.auth.signOut();
+      setError("Přihlášení vypršelo. Přihlaste se znovu.");
+      setMode("login");
+      return;
+    }
+    const { data: profile, error: roleError } = await supa
+      .from("profiles")
+      .select("id")
+      .eq("id", userResult.user.id)
+      .maybeSingle();
+    if (roleError || !profile) {
       await supa.auth.signOut();
       setError("Tento účet nemá administrátorská oprávnění.");
       setMode("login");
