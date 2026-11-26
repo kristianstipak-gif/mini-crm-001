@@ -12,6 +12,9 @@ A lightweight Czech-language CRM for public service inquiries and internal custo
 - Cloudflare Turnstile with server-side Siteverify validation performed by Postgres; tokens are single-use and expire after five minutes.
 - Database-backed rate limit: maximum 3 accepted submissions per normalized email in a 15-minute window (stores a SHA-256 email hash only).
 - Daily Supabase Cron retention job: deletes unclosed inquiries 12 months after the last communication recorded by an admin; if no contact is recorded, the clock starts at inquiry creation.
+- Cloudflare Turnstile with server-side Siteverify validation performed by Postgres; tokens are single-use and expire after five minutes.
+- Database-backed rate limit: maximum 3 accepted submissions per normalized email in a 15-minute window (stores a SHA-256 email hash only).
+- Daily Supabase Cron retention job: deletes unclosed inquiries 12 months after the last communication recorded by an admin; if no contact is recorded, the clock starts at inquiry creation.
 - Customer deduplication by normalized email.
 - Admin sign-in with Supabase Auth.
 - Admin role is assigned by a database trigger only to `kristianstipak@gmail.com`.
@@ -58,4 +61,4 @@ Do not claim unperformed testing or invent development hours. Record actual time
 - Google Fonts are no longer loaded from a third-party runtime URL; system font stacks are used.
 - Internal GDPR preparation documents: docs/LEGAL-SETUP-CHECKLIST.md and docs/RECORD-OF-PROCESSING.md.
 
-**Important before real customer data is entered:** the legal pages still contain [DOPLNIT] fields for the actual controller identity/contact and approved retention period. The controller must complete and approve these, verify the real cookie/storage inventory after deployment, review Supabase and Vercel data-processing terms/subprocessors and transfer safeguards, and define a deletion schedule. The application does not yet perform automatic retention-based deletion, implement CAPTCHA/rate limiting, or send data-subject request notifications. These documents are implementation drafts, not legal advice or a certification of GDPR compliance.
+**Important before real customer data is entered:** the controller still needs to provide a working contact email, verify the actual cookie/storage inventory after deployment, review Supabase, Vercel and Cloudflare data-processing terms/subprocessors and transfer safeguards, and validate the retention policy. Turnstile, email-based throttling and automated deletion are implemented but still require a successful end-to-end production test. The retention clock starts from the admin's recorded contact date; if no contact is recorded, from inquiry creation. The application does not send data-subject request notifications. These documents are implementation drafts, not legal advice or a certification of GDPR compliance.
