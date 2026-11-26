@@ -14,7 +14,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [x] Potvrzeno: 12 měsíců od poslední komunikace; bez zaznamenané komunikace běží lhůta od vytvoření poptávky.
 - [x] Denní automatická retenční úloha nasazena přes Supabase Cron; maže neuzavřené stavy po 12 měsících a osiřelé zákaznické záznamy.
 - [ ] Správce musí schválit retenční dobu pro přijaté a dokončené zakázky, smluvní dokumentaci a účetní doklady; automatické mazání těchto záznamů je záměrně vypnuté, dokud nebude schválen právní retenční plán.
-- [ ] Ověřit první skutečný běh retenční úlohy a dále pravidelně kontrolovat historii běhů; cron job je aktivní (denně 02:15 UTC), ale při poslední kontrole nebyl dostupný žádný záznam o jeho běhu.
+- [ ] Ověřit první skutečný běh retenční úlohy a dále pravidelně kontrolovat historii běhů; cron job je aktivní (denně 02:15 UTC / 03:15 CET). Byl vytvořen 26. 11. 2026 po dnešním plánovaném čase, první běh se očekává 27. 11. 2026 v 02:15 UTC.
 - [ ] Vytvořit proces pro žádosti subjektů údajů; odpověď standardně do 1 měsíce. Určit odpovědnou osobu, kanál žádostí, ověření identity a evidenci vyřízení.
 - [ ] Vytvořit postup pro incidenty, interní eskalaci a posouzení oznamovací povinnosti; případné oznámení dozorovému úřadu do 72 hodin, pokud jsou splněny podmínky GDPR.
 - [ ] Vést záznamy o činnostech zpracování, pokud se na správce vztahuje povinnost podle čl. 30 GDPR.
@@ -81,5 +81,5 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [ ] Pro veřejný formulář zbývá jeden řízený test se skutečně dokončeným lidským Turnstile ověřením.
 - [x] Supabase Security Advisor: bez upozornění na RLS/granty; zbývá záměrné upozornění na veřejný SECURITY DEFINER RPC `submit_inquiry` a omezení tarifu u ochrany proti uniklým heslům.
 - [x] Supabase Performance a Health Advisors: bez nálezů při poslední kontrole.
-- [x] Cron retenční úloha je aktivní, denně ve 02:15 UTC; historie běhů zatím nebyla potvrzena.
+- [x] Cron retenční úloha je aktivní, denně ve 02:15 UTC (03:15 CET); první běh se očekává 27. 11. 2026 v 02:15 UTC, protože úloha byla založena až po dnešním plánovaném čase.
 - [ ] Správce musí schválit právní obsah, veřejný kontaktní e-mail a retenční pravidla pro dokončené zakázky.
