@@ -9,6 +9,9 @@ A lightweight Czech-language CRM for public service inquiries and internal custo
 
 ## Features
 - Public inquiry form with server-side validation through a PostgreSQL RPC function.
+- Cloudflare Turnstile with server-side Siteverify validation performed by Postgres; tokens are single-use and expire after five minutes.
+- Database-backed rate limit: maximum 3 accepted submissions per normalized email in a 15-minute window (stores a SHA-256 email hash only).
+- Daily Supabase Cron retention job: deletes unclosed inquiries 12 months after the last communication recorded by an admin; if no contact is recorded, the clock starts at inquiry creation.
 - Customer deduplication by normalized email.
 - Admin sign-in with Supabase Auth.
 - Admin role is assigned by a database trigger only to `kristianstipak@gmail.com`.
@@ -33,7 +36,7 @@ The browser submits public inquiries only through `submit_inquiry()`, a SECURITY
 5. Deploy to Vercel and configure the same two environment variables for Production, Preview and Development.
 
 ## Database migration
-The migrations are stored in `supabase/migrations/`. Apply them in filename order. The first creates the tables, enum, indexes, trigger, RPC functions and RLS policies. The follow-up hardens public inquiry submission: anonymous users can call only the submission RPC, and an existing customer's saved contact details are not overwritten by a public form submission. Do not expose a service-role key in the browser or repository.
+The migrations are stored in `supabase/migrations/`. Apply them in filename order. Before applying `202611260003_turnstile_rate_limit_and_retention.sql` on a fresh project, create the Cloudflare Turnstile secret in Supabase Vault using `vault.create_secret('<secret>', 'mini_crm_turnstile_secret', 'Cloudflare Turnstile server-side Siteverify secret for Mini CRM 001')`. Never commit the secret to GitHub. The third migration enables the `http` and `pg_cron` extensions, verifies Turnstile tokens server-to-server, adds email-based throttling and schedules daily retention cleanup. Do not expose a service-role key in the browser or repository.
 
 ## Known limitations
 - Email notifications, AI-assisted replies and webhook automation are not included.
