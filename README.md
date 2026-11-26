@@ -23,7 +23,7 @@ A lightweight Czech-language CRM for public service inquiries and internal custo
 The browser submits public inquiries only through `submit_inquiry()`, a SECURITY DEFINER database function with a fixed search_path and input validation. Anonymous clients do not receive direct table read/write permissions. Authenticated dashboard access is gated by `is_admin()`; Postgres RLS policies enforce admin-only access independently of the UI.
 
 ## Setup
-1. Create a Supabase project and apply every SQL migration in `supabase/migrations/` in chronological filename order.
+1. For a new environment, do not blindly replay the current production migration folder: first follow `docs/MIGRATION-STATE.md` and reconcile the bootstrap files with the authoritative Supabase migration history. Never run `supabase db push` against production until this reconciliation is complete.
 2. Copy `.env.example` to `.env.local` and set:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (a Supabase publishable key is also accepted)
@@ -59,5 +59,6 @@ Do not claim unperformed testing or invent development hours. Record actual time
 - Google Fonts are no longer loaded from a third-party runtime URL; system font stacks are used.
 - Internal GDPR preparation documents: docs/LEGAL-SETUP-CHECKLIST.md and docs/RECORD-OF-PROCESSING.md.
 - Backup and restore instructions: docs/BACKUP-RESTORE.md.
+- Production migration history and reconciliation warning: docs/MIGRATION-STATE.md.
 
 **Important before routine production use:** the controller must approve the public contact email and legal notices, verify the actual cookie/storage inventory, review Supabase, Vercel and Cloudflare data-processing terms/subprocessors and transfer safeguards, and approve retention for accepted/completed records. Turnstile, email-based throttling and automated deletion are implemented; a successful human CAPTCHA submission still needs one controlled production test. The retention clock starts from the admin's recorded contact date; if no contact is recorded, from inquiry creation. The application does not send data-subject request notifications. These documents are implementation drafts, not legal advice or a certification of GDPR compliance.
