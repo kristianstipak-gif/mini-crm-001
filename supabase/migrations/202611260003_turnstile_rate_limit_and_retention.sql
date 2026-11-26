@@ -126,7 +126,7 @@ begin
     raise exception 'Ověření proti spamu nebylo úspěšné. Zkuste to znovu.';
   end if;
 
-  v_email_hash := pg_catalog.encode(extensions.digest(pg_catalog.lower(pg_catalog.trim(p_email)), 'sha256'), 'hex');
+  v_email_hash := pg_catalog.encode(extensions.digest(pg_catalog.lower(pg_catalog.btrim(p_email)), 'sha256'), 'hex');
 
   insert into private.inquiry_rate_limits(email_hash, window_started_at, attempt_count, updated_at)
   values (v_email_hash, now(), 1, now())
@@ -147,7 +147,7 @@ begin
   end if;
 
   insert into public.customers(full_name, company, email, phone)
-  values (trim(p_full_name), nullif(trim(p_company), ''), pg_catalog.lower(pg_catalog.trim(p_email)), nullif(trim(p_phone), ''))
+  values (trim(p_full_name), nullif(trim(p_company), ''), pg_catalog.lower(pg_catalog.btrim(p_email)), nullif(trim(p_phone), ''))
   on conflict (lower(email)) do nothing
   returning id into v_customer_id;
 
