@@ -11,7 +11,7 @@ A lightweight Czech-language CRM for public service inquiries and internal custo
 - Public inquiry form with server-side validation through a PostgreSQL RPC function.
 - Cloudflare Turnstile with server-side Siteverify validation performed by Postgres; tokens are single-use and expire after five minutes.
 - Database-backed rate limit: maximum 3 accepted submissions per normalized email in a 15-minute window (stores a SHA-256 email hash only).
-- Daily Supabase Cron retention job: deletes eligible unclosed inquiries after 12 months from last recorded contact (or creation if no contact is logged); accepted/completed records are deliberately not auto-deleted pending the controller's approved legal retention schedule.
+- Daily Supabase Cron retention job: deletes eligible unclosed inquiries after 12 months from last recorded contact (or creation if no contact is logged); accepted/completed records and contract/accounting documents are deliberately not auto-deleted; follow the controller-approved retention approach and applicable statutory periods by document category.
 - Customer deduplication by normalized email.
 - Admin sign-in with Supabase Auth.
 - Admin role is assigned by a database trigger only to `kristianstipak@gmail.com`.
