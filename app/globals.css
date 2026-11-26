@@ -31,3 +31,5 @@
 .footerLegal a,.footerLegal button{color:#718077;text-decoration:none;font:9px var(--mono);letter-spacing:.2px;background:none;border:0;padding:0;cursor:pointer}
 .footerLegal a:hover,.footerLegal button:hover{text-decoration:underline}
 @media(max-width:600px){.cookieNotice{left:10px;right:10px;bottom:10px;display:block;padding:15px}.cookieNoticeButton{margin-top:12px;width:100%}.legalShell{padding:25px 19px 65px}.legalBack{margin-bottom:30px}.legalShell p,.legalShell li{font-size:13px}.footerLegal{justify-content:flex-start;width:100%}footer{align-items:flex-start}}
+
+.turnstileWrap{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:74px;padding-top:2px}.turnstileWrap span{font-size:10px;color:#89938c}.actions{flex-wrap:wrap}.actions button{white-space:nowrap}
