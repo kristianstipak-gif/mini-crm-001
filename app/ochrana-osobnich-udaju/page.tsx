@@ -8,7 +8,7 @@ return <main className="legalShell">
 <div className="legalNotice"><strong>AKTUALIZACE</strong><br/>Identifikační údaje a adresa byly aktualizovány podle aktuálního potvrzení správce. Kontaktní e-mail správce nebyl poskytnut; žádosti lze zasílat písemně na uvedenou adresu.</div>
 <h2>1. Kdo je správcem osobních údajů</h2>
 <p>Správcem je osoba nebo společnost, která rozhoduje o účelu a prostředcích zpracování poptávek:</p>
-<ul><li><strong>Název / jméno:</strong> Lukáš Huk (OSVČ)</li><li><strong>IČO:</strong> 74978578</li><li><strong>Sídlo / místo podnikání (potvrzeno zadavatelem):</strong> Teplická 27/29, 405 02 Děčín 2-Podmokly</li><li><strong>Kontakt pro žádosti a uplatnění práv:</strong> písemně na výše uvedenou adresu správce. Kontaktní e-mail správce nebyl poskytnut.</li></ul>
+<ul><li><strong>Název / jméno:</strong> Lukáš Huk (OSVČ)</li><li><strong>IČO:</strong> 74978578</li><li><strong>Sídlo / místo podnikání (potvrzeno zadavatelem):</strong> Teplická 27/29, 405 02 Děčín IV-Podmokly (Děčín 2)</li><li><strong>Kontakt pro žádosti a uplatnění práv:</strong> písemně na výše uvedenou adresu správce. Kontaktní e-mail správce nebyl poskytnut.</li></ul>
 <p>Kontaktní údaje musí patřit skutečnému správci. Provozovatel technické platformy Mini CRM nemusí být správcem údajů zákazníků; rozhodující je, kdo určuje účely a prostředky zpracování.</p>
 <h2>2. Jaké údaje zpracováváme</h2>
 <p>Podle vyplněného formuláře můžeme zpracovávat jméno a příjmení, název společnosti, e-mail, telefon, typ požadované služby, text poptávky a navazující komunikaci. Při provozu webu mohou vznikat také technické a bezpečnostní záznamy, například informace o připojení, zařízení, čase požadavku a chybových stavech.</p>
