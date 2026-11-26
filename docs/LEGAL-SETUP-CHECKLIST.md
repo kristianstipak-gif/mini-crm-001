@@ -27,15 +27,15 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [ ] Zkontrolovat, kdo má přístup k administraci a databázi; odebrat nepotřebné účty.
 
 ## D. Bezpečnost
-- [ ] Zapnout MFA pro administrátorské účty a poskytovatele infrastruktury.
 - [ ] Ochrana proti uniklým heslům v Supabase Auth zůstává vypnutá. Aktuální dokumentace Supabase uvádí tuto funkci pouze pro Pro a vyšší tarify; po případném upgradu ji zapnout v Auth settings.
 - [ ] Zapnout MFA pro administrátorský účet a účty poskytovatelů infrastruktury; vyžaduje osobní dokončení registrace druhého faktoru.
 - [x] Cloudflare Turnstile integrován do veřejného formuláře; token se ověřuje serverově v Supabase přes Siteverify, nikoli pouze v prohlížeči.
-- [x] Rate limit: maximálně 3 úspěšná odeslání na jednu normalizovanou e-mailovou adresu během 15 minut; ukládá se pouze SHA-256 hash e-mailu.
+- [x] Rate limit: maximálně 3 odeslání po úspěšném ověření Turnstile na jednu normalizovanou e-mailovou adresu během 15 minut; ukládá se pouze SHA-256 hash e-mailu.
 - [x] Po změnách spuštěn Supabase Security Advisor. Zbývají záměrná upozornění na veřejný SECURITY DEFINER RPC submit_inquiry (veřejný formulář; serverově ověřuje Turnstile, validuje vstupy a omezuje frekvenci) a admin RPC is_admin (ověření role pro přihlášeného uživatele).
 - [ ] Pravidelně kontrolovat Supabase Security Advisors a Vercel bezpečnostní logy.
 - [ ] Zkontrolovat zálohy a prakticky otestovat obnovu.
-- [ ] Zajistit zásadu nejnižších oprávnění a pravidelnou revizi přístupů.
+- [x] Přímá oprávnění tabulek zúžena: anonymní role nemá přímý přístup; authenticated má pouze oprávnění potřebná pro CRM UI a RLS.
+- [ ] Pravidelně revidovat přístupy a zásadu nejnižších oprávnění.
 - [ ] Nepoužívat reálné zákaznické údaje v testovacím prostředí bez odpovídajícího důvodu.
 
 ## E. Cookies a webové technologie
@@ -47,11 +47,11 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [ ] Po přidání nového nástroje aktualizovat zásady a cookie dokument.
 
 ## F. Dokumenty na webu
-- [ ] Doplnit a schválit /ochrana-osobnich-udaju.
-- [ ] Ověřit /cookies proti skutečnému technickému auditu.
-- [ ] Doplnit a schválit /podminky.
-- [ ] Zkontrolovat, že odkazy jsou viditelné na všech veřejných stránkách.
-- [ ] Zkontrolovat, že text u formuláře je informační sdělení, nikoli marketingový souhlas.
+- [x] /ochrana-osobnich-udaju doplněna a živá stránka ověřena; právní obsah musí ještě schválit správce.
+- [ ] Ověřit /cookies proti skutečnému technickému auditu (cookies/HTTP storage nebyly fyzicky auditovány v anonymním prohlížeči).
+- [x] /podminky doplněny a živá stránka ověřena; právní obsah musí ještě schválit správce.
+- [x] Odkazy na právní dokumenty jsou viditelné v patičce veřejné stránky.
+- [x] Text u formuláře je informační sdělení, nikoli marketingový souhlas.
 
 ## Aktuální stav aplikace
 - Veřejný formulář shromažďuje jméno, společnost, e-mail, telefon, typ služby a popis.
@@ -62,4 +62,8 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - Hosting je na Vercel; konkrétní datové lokace je nutné ověřit podle aktuální konfigurace.
 - Analytické a marketingové integrace nejsou v kódu aplikace záměrně zapojeny.
 - Turnstile, e-mailový rate limit a denní automatické mazání neuzavřených poptávek po 12 měsících jsou implementovány v databázi.
-- Kontaktní e-mail kristianstipak@gmail.com je uveden na veřejných právních stránkách; zadavatel potvrdil jeho použití. Ověřit, že správce má ke schránce přístup a pravidelně ji kontroluje.
+- Kontaktní e-mail kristianstipak@gmail.com je zveřejněn na právních stránkách a v patičce; zadavatel potvrdil jeho použití. Správce musí potvrdit, že je to jeho schválený kontaktní kanál a že je schopen žádosti vyřizovat.
+- Veřejné právní stránky byly živě načteny a obsahují správný e-mail.
+- Vercel API přístup pro čtení deployment metadata vrací 403; produkční obsah je proto ověřen přímým načtením webových stránek, nikoli stavovým záznamem deploymentu.
+- Zbývá ruční test skutečným uživatelem: dokončit Turnstile a odeslat jednu testovací poptávku; následně ji smazat z administrace.
+- Zbývá ruční ověření administrátorského přihlášení a MFA; přístupové údaje ani druhý faktor nebyly v této relaci použity.
