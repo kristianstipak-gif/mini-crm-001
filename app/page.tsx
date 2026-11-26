@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 type Status = "new" | "contacted" | "offer_sent" | "accepted" | "completed" | "rejected";
@@ -134,7 +135,7 @@ export default function Home() {
   const completed = inquiries.filter(i => i.status === "completed").length;
 
   return <main className="shell">
-    <header className="topbar"><a className="brand" href="/" onClick={e=>{e.preventDefault();setMode("public");setError("");setNotice("");}}><span className="brandMark">M</span><span>mini<span className="brandLight">CRM</span><small>001 / CUSTOMER WORKSPACE</small></span></a><div className="topActions"><span className="live"><i/> SYSTÉM ONLINE</span>{mode === "admin" ? <button className="ghost" onClick={async()=>{await db().auth.signOut();setMode("public");}}>Odhlásit</button> : <button className="ghost" onClick={()=>{setMode("login");setError("");}}>Administrace ↗</button>}</div></header>
+    <header className="topbar"><Link className="brand" href="/" onClick={()=>{setMode("public");setError("");setNotice("");}}><span className="brandMark">M</span><span>mini<span className="brandLight">CRM</span><small>001 / CUSTOMER WORKSPACE</small></span></Link><div className="topActions"><span className="live"><i/> SYSTÉM ONLINE</span>{mode === "admin" ? <button className="ghost" onClick={async()=>{await db().auth.signOut();setMode("public");}}>Odhlásit</button> : <button className="ghost" onClick={()=>{setMode("login");setError("");}}>Administrace ↗</button>}</div></header>
     {mode === "public" && <section className="hero"><div className="heroCopy"><p className="eyebrow">JEDNODUŠE. PŘEHLEDNĚ. POD KONTROLOU.</p><h1>Dobré projekty<br/><em>začínají rozhovorem.</em></h1><p className="intro">Popište nám, co potřebujete. Vaši poptávku bezpečně zaevidujeme a ozveme se vám s dalším postupem.</p><div className="trust"><span>01 / Přímé zadání</span><span>02 / Rychlá reakce</span><span>03 / Osobní přístup</span></div></div><div className="formPanel"><div className="panelHead"><div><p className="eyebrow">NOVÁ POPTÁVKA</p><h2>Řekněte nám o projektu</h2></div><span className="step">01 — 06</span></div><form onSubmit={submitInquiry} className="formGrid">
       <label>Jméno a příjmení *<input required minLength={2} maxLength={120} value={form.full_name} onChange={e=>setForm({...form,full_name:e.target.value})} placeholder="Jan Novák"/></label>
       <label>Společnost<input maxLength={160} value={form.company} onChange={e=>setForm({...form,company:e.target.value})} placeholder="Název společnosti"/></label>
