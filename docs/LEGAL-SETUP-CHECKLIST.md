@@ -5,7 +5,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 ## A. Identifikace správce — blokuje ostré spuštění
 - [x] Potvrzeno podle dodaného IČO: Lukáš Huk, OSVČ, IČO 74978578.
 - [x] Aktuální adresa potvrzena správcem: Teplická 27/29, 405 02 Děčín IV-Podmokly (Děčín 2).
-- [x] Kontaktní e-mail správce doplněn podle potvrzení zadavatele: kristianstipak@gmail.com. Před zveřejněním ověřit, že schránku skutečně spravuje správce a že je vhodná pro žádosti subjektů údajů.
+- [x] Kontaktní e-mail správce `kristianstipak@gmail.com` zveřejněn a Lukáš Huk schválil jeho použití jako kontaktního kanálu.
 - [x] Správce potvrdil, že právním správcem je Lukáš Huk jako OSVČ.
 - [x] Správce potvrdil zvolenou identifikaci a rozdělení rolí pro předávaný provoz.
 
@@ -65,11 +65,11 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - Hosting je na Vercel; konkrétní datové lokace je nutné ověřit podle aktuální konfigurace.
 - Analytické a marketingové integrace nejsou v kódu aplikace záměrně zapojeny.
 - Turnstile, e-mailový rate limit a denní automatické mazání neuzavřených poptávek po 12 měsících jsou implementovány v databázi.
-- Kontaktní e-mail kristianstipak@gmail.com je zveřejněn na právních stránkách a v patičce; zadavatel potvrdil jeho použití. Správce musí potvrdit, že je to jeho schválený kontaktní kanál a že je schopen žádosti vyřizovat.
+- Kontaktní e-mail `kristianstipak@gmail.com` je zveřejněn na právních stránkách a v patičce; Lukáš Huk schválil jeho použití.
 - Veřejné právní stránky byly živě načteny a obsahují správný e-mail.
 - Vercel API přístup pro čtení deployment metadata vrací 403; produkční obsah je proto ověřen přímým načtením webových stránek, nikoli stavovým záznamem deploymentu.
 - Zbývá ruční test skutečným uživatelem: dokončit Turnstile a odeslat jednu testovací poptávku; následně ji smazat z administrace.
-- Zbývá ruční ověření administrátorského přihlášení a MFA; přístupové údaje ani druhý faktor nebyly v této relaci použity.
+- Administrátorské přihlášení a funkčnost administrace potvrdil vlastník projektu. MFA je samostatný nedokončený bezpečnostní krok.
 - Nový frontend s přímým ověřením admin profilu a kontaktním e-mailem v patičce je uložen v GitHubu. GitHub hlásí Vercel check jako pending; aktuální Vercel připojení nemá k projektu mini-crm-001 přístup (v seznamu týmových projektů je pouze jarvis-ai-factory, původní ID projektu vrací 404 a pokus o deployment 403). Produkční nasazení proto nelze z tohoto připojení potvrdit ani ručně spustit.
 
 
@@ -78,7 +78,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [ ] Workflow čeká na repository secret `SUPABASE_DB_URL`; do jeho nastavení a prvního úspěšného běhu se nesmí tvrdit, že automatické zálohy fungují.
 - [ ] GitHub artifact má 30denní retenci; stáhnout kopii mimo GitHub do šifrovaného úložiště.
 - [ ] Otestovat obnovu do odděleného Supabase projektu; produkční databázi nikdy netestovat destruktivní obnovou.
-- [x] Vlastník potvrdil funkčnost administrace; samostatný test CRUD administrace se proto neopakuje.
+- [x] Vlastník potvrdil funkčnost administrace včetně administrátorského používání; opakovaný test CRUD se nevyžaduje.
 - [ ] Pro veřejný formulář zbývá jeden řízený test se skutečně dokončeným lidským Turnstile ověřením.
 - [x] Supabase Security Advisor: bez upozornění na RLS/granty; zbývá záměrné upozornění na veřejný SECURITY DEFINER RPC `submit_inquiry` a omezení tarifu u ochrany proti uniklým heslům.
 - [x] Supabase Performance a Health Advisors: bez nálezů při poslední kontrole.
