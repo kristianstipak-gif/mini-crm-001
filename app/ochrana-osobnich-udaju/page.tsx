@@ -8,7 +8,7 @@ return <main className="legalShell">
 <div className="legalNotice"><strong>DŮLEŽITÉ – PŘED OSTRÝM PROVOZEM DOPLNIT</strong><br/>Tento dokument je připravený návrh. Provozovatel musí doplnit označené údaje správce a potvrdit dobu uchování, skutečné příjemce a nastavení dodavatelů. Dokud tyto údaje nejsou doplněny a ověřeny, nelze dokument považovat za finální právní informaci.</div>
 <h2>1. Kdo je správcem osobních údajů</h2>
 <p>Správcem je osoba nebo společnost, která rozhoduje o účelu a prostředcích zpracování poptávek:</p>
-<ul><li><strong>Název / jméno:</strong> [DOPLNIT – úplný název společnosti nebo jméno podnikatele]</li><li><strong>IČO:</strong> [DOPLNIT]</li><li><strong>Sídlo / místo podnikání:</strong> [DOPLNIT]</li><li><strong>E-mail pro ochranu osobních údajů:</strong> [DOPLNIT – funkční kontaktní e-mail]</li><li><strong>Telefon:</strong> [DOPLNIT – nepovinné]</li></ul>
+<ul><li><strong>Název / jméno:</strong> Lukáš Huk (OSVČ)</li><li><strong>IČO:</strong> 74978578</li><li><strong>Sídlo / místo podnikání:</strong> 74978578</li><li><strong>E-mail pro ochranu osobních údajů:</strong> [DOPLNIT – funkční kontaktní e-mail]</li><li><strong>Telefon:</strong> [DOPLNIT – nepovinné]</li></ul>
 <p>Kontaktní údaje musí patřit skutečnému správci. Provozovatel technické platformy Mini CRM nemusí být správcem údajů zákazníků; rozhodující je, kdo určuje účely a prostředky zpracování.</p>
 <h2>2. Jaké údaje zpracováváme</h2>
 <p>Podle vyplněného formuláře můžeme zpracovávat jméno a příjmení, název společnosti, e-mail, telefon, typ požadované služby, text poptávky a navazující komunikaci. Při provozu webu mohou vznikat také technické a bezpečnostní záznamy, například informace o připojení, zařízení, čase požadavku a chybových stavech.</p>
