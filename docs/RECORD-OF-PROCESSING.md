@@ -19,3 +19,13 @@ Vyplňte a potvrďte skutečným správcem. Jde o pracovní šablonu, nikoli aut
 2. Pokud se aplikace používá pro více klientů, zpracování a role se mohou lišit podle smluvního nastavení.
 3. Správce musí určit, zda se na něj vztahuje výjimka pro organizace s méně než 250 zaměstnanci; výjimka se neuplatní automaticky ve všech případech.
 4. Zpracovatelské smlouvy s dodavateli a evidence incidentů se vedou odděleně.
+
+
+## Dodatek — provozní retenční stav (26. 11. 2026)
+
+- Neuzavřené poptávky: databázová úloha maže záznamy po 12 měsících od poslední komunikace zaznamenané administrátorem; pokud komunikace zaznamenána není, počítá se lhůta od vytvoření poptávky.
+- Přijaté a dokončené poptávky / zákazníci: automatické mazání není zapnuté. Správce musí určit a písemně schválit retenční dobu s ohledem na smluvní, reklamační, daňové a účetní povinnosti. Do té doby se tato data nemažou automaticky.
+- Záznam kontaktu administrátorem aktualizuje datum, od kterého se počítá retenční lhůta u neuzavřených poptávek.
+- Automatická záloha databáze: připravený GitHub Actions workflow čeká na bezpečné nastavení repository secret `SUPABASE_DB_URL` a první úspěšný běh. Do té doby není automatické zálohování potvrzeno.
+- Přístup k administraci: vlastník aplikace potvrdil, že přihlášení i administrace fungují. MFA zatím není aktivní a musí být zapnuto samostatně v účtu Supabase.
+- Veřejný formulář: server odmítl testovací neplatný Turnstile token. Kompletní odeslání s úspěšným lidským CAPTCHA ověřením ještě musí být provedeno kontrolovaným testem.
