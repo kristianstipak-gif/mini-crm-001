@@ -4,7 +4,7 @@ Vyplňte a potvrďte skutečným správcem. Jde o pracovní šablonu, nikoli aut
 
 | Pole | Návrh / hodnota k ověření |
 |---|---|
-| Správce | Lukáš Huk (OSVČ), IČO 74978578; Teplická 27/29, 405 02 Děčín IV-Podmokly (Děčín 2) (aktuální adresa potvrzena správcem). Kontakt: písemně na adresu; kontaktní e-mail správce nebyl poskytnut. |
+| Správce | Lukáš Huk (OSVČ), IČO 74978578; Teplická 27/29, 405 02 Děčín IV-Podmokly (Děčín 2) (aktuální adresa potvrzena správcem). Kontakt: kristianstipak@gmail.com; písemně také na uvedenou adresu. |
 | Název činnosti | Přijímání a správa obchodních poptávek |
 | Účely | Přijetí a vyřízení poptávky, komunikace, příprava nabídky, navazující smluvní vztah |
 | Kategorie subjektů | Zájemci o službu, zákazníci, kontaktní osoby firem |
