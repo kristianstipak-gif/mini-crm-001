@@ -5,7 +5,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 ## A. Identifikace správce — blokuje ostré spuštění
 - [x] Potvrzeno podle dodaného IČO: Lukáš Huk, OSVČ, IČO 74978578.
 - [x] Aktuální adresa potvrzena správcem: Teplická 27/29, 405 02 Děčín IV-Podmokly (Děčín 2).
-- [ ] Doplnit funkční kontaktní e-mail správce; nebyl poskytnut ani spolehlivě veřejně ověřen. Do té doby jsou právní stránky uvedeny s písemným kontaktem na adresu.
+- [x] Kontaktní e-mail správce doplněn podle potvrzení zadavatele: kristianstipak@gmail.com. Před zveřejněním ověřit, že schránku skutečně spravuje správce a že je vhodná pro žádosti subjektů údajů.
 - [ ] Potvrdit, zda je správcem firma, podnikatel nebo jiná osoba.
 - [ ] Pokud aplikaci provozuje dodavatel pro jinou firmu, smluvně určit role správce a zpracovatele.
 
@@ -62,4 +62,4 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - Hosting je na Vercel; konkrétní datové lokace je nutné ověřit podle aktuální konfigurace.
 - Analytické a marketingové integrace nejsou v kódu aplikace záměrně zapojeny.
 - Turnstile, e-mailový rate limit a denní automatické mazání neuzavřených poptávek po 12 měsících jsou implementovány v databázi.
-- Kontaktní e-mail správce stále chybí; je třeba jej doplnit do právních stránek a zveřejnit.
+- Kontaktní e-mail kristianstipak@gmail.com je uveden na veřejných právních stránkách; zadavatel potvrdil jeho použití. Ověřit, že správce má ke schránce přístup a pravidelně ji kontroluje.
