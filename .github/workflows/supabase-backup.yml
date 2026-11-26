@@ -36,7 +36,7 @@ jobs:
           supabase db dump --db-url "$SUPABASE_DB_URL" --role-only -f roles.sql
           supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy -f data.sql
 
-      - name: Upload encrypted-at-rest GitHub artifact
+      - name: Upload GitHub Actions backup artifact
         uses: actions/upload-artifact@v4
         with:
           name: mini-crm-001-db-backup-${{ github.run_id }}
