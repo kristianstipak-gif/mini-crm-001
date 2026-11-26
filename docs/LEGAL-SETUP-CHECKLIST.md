@@ -4,7 +4,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 
 ## A. Identifikace správce — blokuje ostré spuštění
 - [x] Potvrzeno podle dodaného IČO: Lukáš Huk, OSVČ, IČO 74978578.
-- [x] Aktuální adresa potvrzena správcem: Teplická 27/29, 405 02 Děčín 2-Podmokly.
+- [x] Aktuální adresa potvrzena správcem: Teplická 27/29, 405 02 Děčín IV-Podmokly (Děčín 2).
 - [ ] Doplnit funkční kontaktní e-mail správce; nebyl poskytnut ani spolehlivě veřejně ověřen. Do té doby jsou právní stránky uvedeny s písemným kontaktem na adresu.
 - [ ] Potvrdit, zda je správcem firma, podnikatel nebo jiná osoba.
 - [ ] Pokud aplikaci provozuje dodavatel pro jinou firmu, smluvně určit role správce a zpracovatele.
