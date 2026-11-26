@@ -46,3 +46,13 @@ Database migrations were applied successfully in the connected Supabase project.
 
 ## Delivery notes
 Do not claim unperformed testing or invent development hours. Record actual time spent separately.
+
+
+## Privacy, legal information and cookies
+- Public pages: /ochrana-osobnich-udaju, /cookies and /podminky.
+- The form links to the privacy notice and no longer describes inquiry processing as consent.
+- A lightweight privacy notice is shown on first visit. The current implementation intentionally includes no analytics or marketing trackers; the notice describes only necessary browser storage used for admin authentication and remembering the notice.
+- Google Fonts are no longer loaded from a third-party runtime URL; system font stacks are used.
+- Internal GDPR preparation documents: docs/LEGAL-SETUP-CHECKLIST.md and docs/RECORD-OF-PROCESSING.md.
+
+**Important before real customer data is entered:** the legal pages still contain [DOPLNIT] fields for the actual controller identity/contact and approved retention period. The controller must complete and approve these, verify the real cookie/storage inventory after deployment, review Supabase and Vercel data-processing terms/subprocessors and transfer safeguards, and define a deletion schedule. The application does not yet perform automatic retention-based deletion, implement CAPTCHA/rate limiting, or send data-subject request notifications. These documents are implementation drafts, not legal advice or a certification of GDPR compliance.
