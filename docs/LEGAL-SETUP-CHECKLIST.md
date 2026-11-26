@@ -38,6 +38,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [ ] Stáhnout první zálohu do nezávislého šifrovaného úložiště a čtvrtletně otestovat obnovu.
 - [x] Přímá oprávnění tabulek zúžena: anonymní role nemá přímý přístup; authenticated má pouze oprávnění potřebná pro CRM UI a RLS.
 - [ ] Pravidelně revidovat přístupy a zásadu nejnižších oprávnění.
+- [ ] Sjednotit lokální SQL migrace s produkční migrační historií; do té doby nepoužívat `supabase db push` proti produkci. Detail v `docs/MIGRATION-STATE.md`.
 - [ ] Nepoužívat reálné zákaznické údaje v testovacím prostředí bez odpovídajícího důvodu.
 
 ## E. Cookies a webové technologie
