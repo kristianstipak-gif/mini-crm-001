@@ -5,10 +5,10 @@ return <main className="legalShell">
 <Link className="legalBack" href="/">← Zpět na Mini CRM 001</Link>
 <p className="eyebrow">PRÁVNÍ INFORMACE / GDPR</p><h1>Ochrana osobních údajů</h1>
 <p className="legalLead">Informace o tom, kdo a proč zpracovává údaje odeslané prostřednictvím poptávkového formuláře.</p>
-<div className="legalNotice"><strong>AKTUALIZACE</strong><br/>Identifikační údaje a adresa byly aktualizovány podle aktuálního potvrzení správce. Kontaktní e-mail správce nebyl poskytnut; žádosti lze zasílat písemně na uvedenou adresu.</div>
+<div className="legalNotice"><strong>AKTUALIZACE</strong><br/>Identifikační údaje a adresa byly aktualizovány podle aktuálního potvrzení správce. Kontaktní e-mail: kristianstipak@gmail.com.</div>
 <h2>1. Kdo je správcem osobních údajů</h2>
 <p>Správcem je osoba nebo společnost, která rozhoduje o účelu a prostředcích zpracování poptávek:</p>
-<ul><li><strong>Název / jméno:</strong> Lukáš Huk (OSVČ)</li><li><strong>IČO:</strong> 74978578</li><li><strong>Sídlo / místo podnikání (potvrzeno zadavatelem):</strong> Teplická 27/29, 405 02 Děčín IV-Podmokly (Děčín 2)</li><li><strong>Kontakt pro žádosti a uplatnění práv:</strong> písemně na výše uvedenou adresu správce. Kontaktní e-mail správce nebyl poskytnut.</li></ul>
+<ul><li><strong>Název / jméno:</strong> Lukáš Huk (OSVČ)</li><li><strong>IČO:</strong> 74978578</li><li><strong>Sídlo / místo podnikání (potvrzeno zadavatelem):</strong> Teplická 27/29, 405 02 Děčín IV-Podmokly (Děčín 2)</li><li><strong>Kontakt pro žádosti a uplatnění práv:</strong> e-mailem na kristianstipak@gmail.com nebo písemně na výše uvedenou adresu správce.</li></ul>
 <p>Kontaktní údaje musí patřit skutečnému správci. Provozovatel technické platformy Mini CRM nemusí být správcem údajů zákazníků; rozhodující je, kdo určuje účely a prostředky zpracování.</p>
 <h2>2. Jaké údaje zpracováváme</h2>
 <p>Podle vyplněného formuláře můžeme zpracovávat jméno a příjmení, název společnosti, e-mail, telefon, typ požadované služby, text poptávky a navazující komunikaci. Při provozu webu mohou vznikat také technické a bezpečnostní záznamy, například informace o připojení, zařízení, čase požadavku a chybových stavech.</p>
@@ -25,7 +25,7 @@ return <main className="legalShell">
 <p>Aplikace spouští automatickou denní úlohu, která maže neuzavřené poptávky po uplynutí retenční lhůty. Správce musí kontrolovat, že nastavení odpovídá skutečným smluvním a zákonným povinnostem.</p>
 <h2>6. Vaše práva</h2>
 <p>Za podmínek stanovených GDPR můžete požadovat přístup ke svým údajům, opravu nepřesných údajů, výmaz, omezení zpracování a přenositelnost údajů. Pokud je zpracování založeno na oprávněném zájmu, můžete vznést námitku. Pokud je zpracování založeno na souhlasu, můžete jej kdykoli odvolat; odvolání nemá vliv na zákonnost předchozího zpracování.</p>
-<p>Žádost můžete poslat na kontaktní e-mail správce uvedený v části 1. Správce zpravidla odpoví do jednoho měsíce. V odůvodněných případech může být lhůta prodloužena v souladu s GDPR.</p>
+<p>Žádost můžete poslat na kristianstipak@gmail.com nebo písemně na adresu správce uvedenou v části 1. Správce zpravidla odpoví do jednoho měsíce. V odůvodněných případech může být lhůta prodloužena v souladu s GDPR.</p>
 <p>Máte také právo podat stížnost u <a href="https://uoou.gov.cz/" target="_blank" rel="noreferrer">Úřadu pro ochranu osobních údajů</a>, Pplk. Sochora 27, 170 00 Praha 7.</p>
 <h2>7. Je poskytnutí údajů povinné?</h2><p>Údaje označené ve formuláři jako povinné jsou nezbytné k tomu, abychom mohli poptávku identifikovat a odpovědět na ni. Bez jejich poskytnutí nemusí být možné poptávku vyřídit. Ostatní údaje jsou dobrovolné.</p>
 <h2>8. Automatizované rozhodování</h2><p>Na základě údajů z formuláře neprovádíme automatizované rozhodování ani profilování, které by vůči vám mělo právní účinky nebo se vás obdobně významně dotýkalo.</p>
