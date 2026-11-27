@@ -26,6 +26,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Sync with latest default branch
+        run: |
+          git fetch origin main
+          git reset --hard origin/main
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
