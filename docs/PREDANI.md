@@ -14,7 +14,7 @@
 - Supabase projekt je ve stavu `ACTIVE_HEALTHY`.
 - V produkční databázi je evidováno 10 aplikovaných migrací.
 - RLS a přímá oprávnění tabulek byla zpřísněna; anonymní role nemá přímý přístup k CRM tabulkám.
-- Veřejný formulář používá Cloudflare Turnstile ověřovaný server-to-server. Neplatný token byl odmítnut bez vytvoření záznamu. Úspěšné skutečné odeslání člověkem ještě nebylo potvrzeno.
+- Veřejný formulář používá Cloudflare Turnstile ověřovaný server-to-server. Neplatný i chybějící token databázová funkce odmítá před uložením. Úspěšné skutečné odeslání člověkem ještě nebylo potvrzeno; vzdálený automatizovaný prohlížeč neviděl načtený SDK ani iframe, proto je potřeba ověřit widget na běžném zařízení.
 - Omezení odesílání je 3 úspěšně ověřené poptávky na normalizovaný e-mail za 15 minut.
 - Retenční cron úloha `mini-crm-retention-cleanup` je aktivní každý den v 02:15 UTC. První skutečný běh 27. 11. 2026 v 02:15 UTC byl ověřen v Supabase jako `succeeded`.
 - Supabase Performance a Health Advisors jsou bez nálezů.
