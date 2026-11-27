@@ -14,7 +14,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [x] Potvrzeno: 12 měsíců od poslední komunikace; bez zaznamenané komunikace běží lhůta od vytvoření poptávky.
 - [x] Denní automatická retenční úloha nasazena přes Supabase Cron; maže neuzavřené stavy po 12 měsících a osiřelé zákaznické záznamy.
 - [x] Správce schválil současný bezpečný režim: přijaté a dokončené zakázky, smluvní dokumentace a účetní doklady se automaticky nemažou. Přesné zákonné retenční lhůty jednotlivých kategorií je nutné vést podle příslušného právního předpisu; CRM je proto nemaže hromadně.
-- [ ] Ověřit první skutečný běh retenční úlohy a dále pravidelně kontrolovat historii běhů; cron job je aktivní (denně 02:15 UTC / 03:15 CET). Byl vytvořen 26. 11. 2026 po dnešním plánovaném čase, první běh se očekává 27. 11. 2026 v 02:15 UTC.
+- [x] První skutečný běh retenční úlohy ověřen 27. 11. 2026 v 02:15 UTC; Supabase Cron hlásí `succeeded` (1 row). Dále pravidelně kontrolovat historii běhů; cron job je aktivní denně v 02:15 UTC / 03:15 CET.
 - [ ] Vytvořit proces pro žádosti subjektů údajů; odpověď standardně do 1 měsíce. Určit odpovědnou osobu, kanál žádostí, ověření identity a evidenci vyřízení.
 - [ ] Vytvořit postup pro incidenty, interní eskalaci a posouzení oznamovací povinnosti; případné oznámení dozorovému úřadu do 72 hodin, pokud jsou splněny podmínky GDPR.
 - [ ] Vést záznamy o činnostech zpracování, pokud se na správce vztahuje povinnost podle čl. 30 GDPR.
@@ -34,7 +34,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [x] Po změnách spuštěn Supabase Security Advisor. Zbývá záměrné upozornění na veřejný SECURITY DEFINER RPC submit_inquiry (veřejný formulář; serverově ověřuje Turnstile, validuje vstupy a omezuje frekvenci). Kontrola role administrátora byla přesunuta do neveřejného schématu private a ověřena přes RLS.
 - [x] Supabase Security Advisor znovu spuštěn po změnách: bez upozornění na RLS/granty, výkon ani health; zůstává pouze záměrný public submit_inquiry SECURITY DEFINER a plan-limited leaked-password protection.
 - [ ] Pravidelně kontrolovat Supabase Security Advisors a Vercel bezpečnostní logy.
-- [ ] Nastavit GitHub Actions secret `SUPABASE_DB_URL` a spustit workflow `Supabase database backup`; workflow je připravené, ale záloha není ověřená, dokud první běh neskončí úspěšně.
+- [ ] Nastavit GitHub Actions repository secret `SUPABASE_DB_URL` a spustit workflow `Supabase database backup`; workflow je připravené, ale záloha není ověřená, dokud první běh neskončí úspěšně.
 - [ ] Stáhnout první zálohu do nezávislého šifrovaného úložiště a čtvrtletně otestovat obnovu.
 - [x] Přímá oprávnění tabulek zúžena: anonymní role nemá přímý přístup; authenticated má pouze oprávnění potřebná pro CRM UI a RLS.
 - [ ] Pravidelně revidovat přístupy a zásadu nejnižších oprávnění.
@@ -70,7 +70,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - Vercel API přístup pro čtení deployment metadata vrací 403; produkční obsah je proto ověřen přímým načtením webových stránek, nikoli stavovým záznamem deploymentu.
 - Zbývá ruční test skutečným uživatelem: dokončit Turnstile a odeslat jednu testovací poptávku; následně ji smazat z administrace.
 - Administrátorské přihlášení a funkčnost administrace potvrdil vlastník projektu. MFA je samostatný nedokončený bezpečnostní krok.
-- Nový frontend s přímým ověřením admin profilu a kontaktním e-mailem v patičce je uložen v GitHubu. GitHub hlásí Vercel check jako pending; aktuální Vercel připojení nemá k projektu mini-crm-001 přístup (v seznamu týmových projektů je pouze jarvis-ai-factory, původní ID projektu vrací 404 a pokus o deployment 403). Produkční nasazení proto nelze z tohoto připojení potvrdit ani ručně spustit.
+- Nový frontend s přímým ověřením admin profilu, kontaktním e-mailem v patičce a CSV ochranou je uložen v GitHubu. GitHub Vercel status check pro commit `6dcee441951fd3b30c94967a24c4e0520ffc37c8` nyní hlásí `success`. Přímé Vercel API připojení stále nemá k projektu dostupná oprávnění, takže detail deploymentu nelze z tohoto připojení načíst.
 
 
 ## G. Zálohy a provozní připravenost — aktualizace 26. 11. 2026
@@ -82,7 +82,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [ ] Pro veřejný formulář zbývá jeden řízený test se skutečně dokončeným lidským Turnstile ověřením.
 - [x] Supabase Security Advisor: bez upozornění na RLS/granty; zbývá záměrné upozornění na veřejný SECURITY DEFINER RPC `submit_inquiry` a omezení tarifu u ochrany proti uniklým heslům.
 - [x] Supabase Performance a Health Advisors: bez nálezů při poslední kontrole.
-- [x] Cron retenční úloha je aktivní, denně ve 02:15 UTC (03:15 CET); první běh se očekává 27. 11. 2026 v 02:15 UTC, protože úloha byla založena až po dnešním plánovaném čase.
+- [x] Cron retenční úloha je aktivní denně ve 02:15 UTC (03:15 CET); první běh 27. 11. 2026 v 02:15 UTC byl ověřen jako `succeeded`.
 - [x] Správce Lukáš Huk dne 26. 11. 2026 potvrdil schválení právních dokumentů, veřejného kontaktního e-mailu a současného retenčního režimu. Přijaté a dokončené zakázky zůstávají bez automatického mazání; přesné zákonné lhůty se řídí druhem dokumentu.
 
 
