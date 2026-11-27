@@ -102,3 +102,10 @@
 .opsReportFollowup>span{font-size:10px;color:#8b5c3d;white-space:nowrap}
 @media(max-width:850px){.opsReportCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.opsReportGrid{grid-template-columns:1fr}.opsReportCards article{padding:12px}.opsReportCards article strong{font-size:22px}.opsReportRow{grid-template-columns:minmax(80px,1fr) minmax(45px,1.1fr) 24px;gap:7px}}
+
+
+.opsImportPreview{margin-top:18px;padding:16px;border:1px solid #dfe8df;border-radius:8px;background:#fbfdfb}
+.opsImportPreview>p{font-size:11px;line-height:1.6;color:#56635b}
+.opsImportPreview>p strong{color:var(--ink)}
+.opsImportWarning{padding:10px 12px;border:1px solid #f0dfbd;border-radius:6px;background:#fff7e7;color:#765c28!important}
+.opsImportActions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:15px}
