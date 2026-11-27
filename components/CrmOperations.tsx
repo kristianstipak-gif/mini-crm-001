@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Inquiry = {
   id: string; customer_id: string; service_type: string; description: string; status: string;
-  created_at: string; customers: { full_name: string; email: string; company: string | null };
+  created_at: string; updated_at?: string; customers: { full_name: string; email: string; company: string | null };
   estimated_value?: number | null; currency?: string; expected_close_date?: string | null;
   next_follow_up_at?: string | null; source?: string; tags?: string[]; lost_reason?: string | null;
 };
@@ -85,7 +85,7 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
       tags: (selected.tags ?? []).join(", "),
       lost_reason: selected.lost_reason ?? ""
     });
-  },[selectedInquiry,selected?.updated_at]);
+  },[selectedInquiry,selected]);
   const totalPipeline = inquiries.reduce((sum,i)=>sum+Number(i.estimated_value ?? 0),0);
   const wonValue = inquiries.filter(i=>i.status==="accepted"||i.status==="completed").reduce((sum,i)=>sum+Number(i.estimated_value ?? 0),0);
   const overdueTasks = tasks.filter(t=>t.status!=="done"&&t.status!=="cancelled"&&t.due_at&&new Date(t.due_at)<new Date()).length;
