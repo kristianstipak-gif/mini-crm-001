@@ -169,9 +169,16 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
       const normalize=(s:string)=>s.toLocaleLowerCase("cs").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
       const headers=matrix[0].map(normalize);
       const find=(...names:string[])=>headers.findIndex(h=>names.some(n=>h===normalize(n)));
-      const idx={full_name:find("Jméno","Jméno a příjmení","full_name","name"),company:find("Společnost","company"),email:find("E-mail","email"),phone:find("Telefon","phone"),service_type:find("Služba","Typ služby","service_type"),description:find("Popis","description"),estimated_value:find("Hodnota","estimated_value"),currency:find("Měna","currency"),expected_close_date:find("Termín uzavření","expected_close_date"),next_follow_up_at:find("Další kontakt","next_follow_up_at"),source:find("Zdroj","source"),tags:find("Štítky","tags"),lost_reason:find("Důvod zamítnutí","lost_reason")};
+      const idx={full_name:find("Jméno","Jméno a příjmení","full_name","name"),company:find("Společnost","company"),email:find("E-mail","email"),phone:find("Telefon","phone"),service_type:find("Služba","Typ služby","service_type"),description:find("Popis","description"),estimated_value:find("Hodnota","estimated_value"),currency:find("Měna","currency"),expected_close_date:find("Termín uzavření","expected_close_date"),next_follow_up_at:find("Další kontakt","next_follow_up_at"),source:find("Zdroj","source"),tags:find("Štítky","tags"),lost_reason:find("Důvod zamítnutí","lost_reason"),status:find("Stav","status")};
       for(const required of ["full_name","email","service_type","description"] as const) if(idx[required]<0) throw new Error("Chybí povinný sloupec: "+required);
-      const rows=matrix.slice(1).filter(row=>row.some(Boolean)).map(row=>Object.fromEntries(Object.entries(idx).map(([key,index])=>[key,index>=0?row[index]??"": ""])));
+      const rows=matrix.slice(1).filter(row=>row.some(Boolean)).map(row=>{
+        const item=Object.fromEntries(Object.entries(idx).map(([key,index])=>[key,index>=0?row[index]??"": ""])) as Record<string,string>;
+        if(idx.status>=0) {
+          const raw=(item.status??"").trim().toLocaleLowerCase("cs");
+          item.status=statuses.find(option=>option.value===raw||option.label.toLocaleLowerCase("cs")===raw)?.value??"new";
+        }
+        return item;
+      });
       if(rows.length>500) throw new Error("Najednou lze importovat maximálně 500 řádků.");
       const {data,error:e1}=await client.rpc("import_crm_inquiries",{p_rows:rows});
       if(e1) throw e1;
