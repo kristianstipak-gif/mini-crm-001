@@ -147,7 +147,7 @@ export default function Home() {
   }
 
   function exportExcel() {
-    const headers = ["Datum", "Jméno", "Společnost", "E-mail", "Telefon", "Služba", "Popis", "Stav"];
+    const headers = ["Datum", "Jméno", "Společnost", "E-mail", "Telefon", "Služba", "Popis", "Stav", "Hodnota", "Měna", "Další kontakt", "Termín uzavření", "Zdroj", "Štítky", "Důvod zamítnutí"];
     const rows = filtered.map(i => [
       date(i.created_at), i.customers.full_name, i.customers.company ?? "",
       i.customers.email, i.customers.phone ?? "", i.service_type, i.description,
@@ -173,12 +173,12 @@ export default function Home() {
   <Style ss:ID="Cell"><Alignment ss:Vertical="Top" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D8DEE7"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E6EAF0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E6EAF0"/></Borders></Style>
  </Styles>
  <Worksheet ss:Name="Poptávky">
-  <Table ss:ExpandedColumnCount="8" ss:ExpandedRowCount="${rows.length + 1}" x:FullColumns="1" x:FullRows="1">
+  <Table ss:ExpandedColumnCount="15" ss:ExpandedRowCount="${rows.length + 1}" x:FullColumns="1" x:FullRows="1">
    <Column ss:Width="125"/><Column ss:Width="150"/><Column ss:Width="150"/><Column ss:Width="190"/>
-   <Column ss:Width="115"/><Column ss:Width="145"/><Column ss:Width="300"/><Column ss:Width="140"/>
+   <Column ss:Width="115"/><Column ss:Width="145"/><Column ss:Width="300"/><Column ss:Width="140"/><Column ss:Width="110"/><Column ss:Width="60"/><Column ss:Width="140"/><Column ss:Width="120"/><Column ss:Width="110"/><Column ss:Width="160"/><Column ss:Width="220"/>
    ${allRows}
   </Table>
-  <AutoFilter x:Range="R1C1:R${rows.length + 1}C8"/>
+  <AutoFilter x:Range="R1C1:R${rows.length + 1}C15"/>
   <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
    <FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane>
   </WorksheetOptions>
