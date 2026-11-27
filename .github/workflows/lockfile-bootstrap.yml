@@ -1,0 +1,62 @@
+name: Bootstrap npm lockfile
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
+      - ".github/workflows/lockfile-bootstrap.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: npm-lockfile-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  create-lockfile-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generate package lock
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Open lockfile pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -s package-lock.json ]]; then
+            echo "::error::npm did not create package-lock.json"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="automation/npm-lockfile"
+          git checkout -B "$branch"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile already matches package.json."
+            exit 0
+          fi
+          git commit -m "chore: add reproducible npm lockfile"
+          git push --force origin "$branch"
+          if gh pr view "$branch" --json url >/dev/null 2>&1; then
+            gh pr edit "$branch" --title "chore: add reproducible npm lockfile" --body "Adds the npm lockfile generated from the current package.json. Review the dependency tree and CI result before merging."
+          else
+            gh pr create --head "$branch" --base main --title "chore: add reproducible npm lockfile" --body "Adds the npm lockfile generated from the current package.json. Review the dependency tree and CI result before merging."
+          fi
