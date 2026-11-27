@@ -194,7 +194,7 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
         const currency=(item.currency??"").trim().toUpperCase();
         if(currency&&!["CZK","EUR","USD","GBP"].includes(currency)) throw new Error("Nepodporovaná měna na řádku "+(rowIndex+2)+".");
         item.currency=currency;
-        if(item.estimated_value?.trim()&&!Number.isFinite(Number(item.estimated_value.replace(",", ".")))) throw new Error("Neplatná hodnota zakázky na řádku "+(rowIndex+2)+".");
+        if(item.estimated_value?.trim()) { const normalizedValue=item.estimated_value.replace(",", "."); if(!Number.isFinite(Number(normalizedValue))) throw new Error("Neplatná hodnota zakázky na řádku "+(rowIndex+2)+"."); item.estimated_value=normalizedValue; }
         if(item.next_follow_up_at?.trim()&&!Number.isFinite(Date.parse(item.next_follow_up_at))) throw new Error("Neplatný termín dalšího kontaktu na řádku "+(rowIndex+2)+". Použijte datum a čas ve formátu ISO.");
         if(item.expected_close_date?.trim()&&!/^\d{4}-\d{2}-\d{2}$/.test(item.expected_close_date)) throw new Error("Neplatné datum uzavření na řádku "+(rowIndex+2)+". Použijte formát RRRR-MM-DD.");
         return item;
