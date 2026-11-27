@@ -65,3 +65,5 @@ V repozitáři jsou nyní připraveny:
 Tyto workflow jsou commitnuté do výchozí větve. Jejich skutečný provozní stav se potvrdí až po prvních bězích v GitHub Actions. CI záměrně používá pouze placeholder veřejných proměnných; produkční tajné údaje nepoužívá. Denní monitor kontroluje pouze HTTP dostupnost, nikoli úspěšné zápisy do DB nebo lidské Turnstile ověření.
 
 - Při selhání CI, denního monitoru nebo zálohování automatizace vytvoří či aktualizuje GitHub issue s odkazem na běh; nejde o automatickou opravu ani e-mailovou/SMS notifikaci.
+
+- Automatizace vytvořila pull request [#11 — přidání package-lock.json](https://github.com/kristianstipak-gif/mini-crm-001/pull/11). Před sloučením zkontrolovat změny a CI; nic se neslučuje automaticky.
