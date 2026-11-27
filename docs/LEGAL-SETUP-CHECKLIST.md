@@ -79,7 +79,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [ ] GitHub artifact má 30denní retenci; stáhnout kopii mimo GitHub do šifrovaného úložiště.
 - [ ] Otestovat obnovu do odděleného Supabase projektu; produkční databázi nikdy netestovat destruktivní obnovou.
 - [x] Vlastník potvrdil funkčnost administrace včetně administrátorského používání; opakovaný test CRUD se nevyžaduje.
-- [ ] Pro veřejný formulář zbývá jeden řízený test se skutečně dokončeným lidským Turnstile ověřením.
+- [ ] Pro veřejný formulář zbývá jeden řízený test se skutečně dokončeným lidským Turnstile ověřením. Vzdálený automatizovaný prohlížeč neviděl načtený Turnstile SDK ani iframe; je nutné ověřit na běžném zařízení. Databázová funkce odmítá chybějící token serverově.
 - [x] Supabase Security Advisor: bez upozornění na RLS/granty; zbývá záměrné upozornění na veřejný SECURITY DEFINER RPC `submit_inquiry` a omezení tarifu u ochrany proti uniklým heslům.
 - [x] Supabase Performance a Health Advisors: bez nálezů při poslední kontrole.
 - [x] Cron retenční úloha je aktivní denně ve 02:15 UTC (03:15 CET); první běh 27. 11. 2026 v 02:15 UTC byl ověřen jako `succeeded`.
