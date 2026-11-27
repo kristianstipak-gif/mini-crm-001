@@ -137,6 +137,22 @@ create policy "CRM admins read audit logs" on public.crm_audit_logs for select t
 using (private.is_crm_manager());
 
 -- Managers can maintain inquiry/customer data. Workers retain read access only.
+-- Staff visibility is scoped to the records they are assigned to.
+drop policy if exists "CRM staff read inquiries" on public.inquiries;
+create policy "CRM staff read inquiries" on public.inquiries for select to authenticated
+using (private.is_crm_manager() or exists (
+  select 1 from public.crm_tasks t where t.inquiry_id=inquiries.id and t.assigned_to=auth.uid()
+));
+drop policy if exists "CRM staff read customers" on public.customers;
+create policy "CRM staff read customers" on public.customers for select to authenticated
+using (private.is_crm_manager() or exists (
+  select 1 from public.inquiries i join public.crm_tasks t on t.inquiry_id=i.id
+  where i.customer_id=customers.id and t.assigned_to=auth.uid()
+));
+drop policy if exists "CRM staff read profiles" on public.profiles;
+create policy "CRM staff read profiles" on public.profiles for select to authenticated
+using (private.is_crm_manager() or id=auth.uid());
+
 drop policy if exists "CRM managers insert inquiries" on public.inquiries;
 create policy "CRM managers insert inquiries" on public.inquiries for insert to authenticated
 with check (private.is_crm_manager());
