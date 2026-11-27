@@ -6,6 +6,7 @@ Tento dokument popisuje automatické úlohy v repozitáři. Stav je nutné ově�
 
 | Automatizace | Spouštění | Co dělá | Co nedělá |
 |---|---|---|---|
+| Bootstrap npm lockfile | Při změně package.json nebo workflow souboru a ručně | Vygeneruje package-lock.json a otevře samostatný PR; nic neslučuje do main | PR je nutné zkontrolovat; GitHub tokenem vytvořený PR nemusí automaticky spustit další workflow |
 | CI — lint and build | Každý push do main, PR do main a ručně | Nainstaluje závislosti, spustí ESLint a produkční build | Nenasazuje aplikaci a nepřepisuje produkční data |
 | Production site monitor | Denně 05:17 UTC a ručně | Kontroluje HTTP 200 a neprázdnou odpověď homepage a tří právních stránek | Nekontroluje přihlášení, DB zápisy, Turnstile challenge ani doručení e-mailů |
 | Automation failure alert | Po dokončení CI, monitoru nebo zálohy při výsledku failure | Vytvoří nebo aktualizuje GitHub issue s odkazem na chybný běh | Neopravuje chybu a neposílá samostatný e-mail/SMS |
@@ -17,7 +18,8 @@ Tento dokument popisuje automatické úlohy v repozitáři. Stav je nutné ově�
 ## Důležité provozní limity
 
 - GitHub Actions schedule běží podle cron plánu; GitHub upozorňuje, že naplánované běhy mohou být při vysoké zátěži opožděné.
-- CI používá placeholder veřejné proměnné pouze pro build. Nepřipojuje se k produkční databázi.
+- CI používá placeholder veřejné proměnné pouze pro build. Nepřipojuje se k produkční databázi. Pokud existuje package-lock.json, použije npm ci; jinak npm install.
+- Repozitář původně neměl package-lock.json; workflow Bootstrap npm lockfile připravuje jeho vznik jako samostatný PR, který se musí zkontrolovat a sloučit.
 - Veřejný monitor kontroluje pouze dostupnost HTTP stránek; nenahrazuje skutečný test formuláře a administrace.
 - Dependabot vytváří pull requesty pouze pro minor/patch aktualizace; major verze jsou v konfiguraci blokované. První inicializační běh už otevřel několik major PR (Next 16, TypeScript 7 a GitHub Actions v7); tyto stávající návrhy nejsou sloučené a musí být ručně posouzené nebo zavřené. Aktualizace je nutné zkontrolovat a projít CI před sloučením.
 - Backup workflow čeká na repository secret SUPABASE_DB_URL. Tajný connection string nesmí být uložen do repozitáře ani poslán v chatu.
