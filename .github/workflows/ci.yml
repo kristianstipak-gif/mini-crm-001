@@ -35,8 +35,4 @@ jobs:
         run: npm run lint
 
       - name: Production build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-key
-          NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAA000000000000000
         run: npm run build
