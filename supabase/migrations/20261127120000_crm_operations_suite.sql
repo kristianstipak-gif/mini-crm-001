@@ -67,9 +67,9 @@ create index if not exists crm_quotes_inquiry_idx on public.crm_quotes(inquiry_i
 -- Role helpers must exist before policies reference them.
 create or replace function private.has_crm_access()
 returns boolean language sql stable security definer set search_path = ''
-as $
+as $crm$
   select exists(select 1 from public.profiles where id=auth.uid() and role in ('admin','manager','worker'));
-$;
+$crm$;
 create or replace function private.is_crm_manager()
 returns boolean language sql stable security definer set search_path = ''
 as $
