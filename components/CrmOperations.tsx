@@ -1,0 +1,193 @@
+"use client";
+
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+type Inquiry = {
+  id: string; customer_id: string; service_type: string; description: string; status: string;
+  created_at: string; customers: { full_name: string; email: string; company: string | null };
+  estimated_value?: number | null; currency?: string; expected_close_date?: string | null;
+  next_follow_up_at?: string | null; source?: string; tags?: string[]; lost_reason?: string | null;
+};
+type Task = { id: string; title: string; description: string | null; due_at: string | null; priority: string; status: string; inquiry_id: string | null; assigned_to: string | null };
+type Activity = { id: string; inquiry_id: string | null; channel: string; direction: string; subject: string | null; body: string; occurred_at: string };
+type Quote = { id: string; inquiry_id: string; quote_number: string; amount: number; currency: string; status: string; valid_until: string | null; notes: string | null };
+type Profile = { id: string; email: string; role: string };
+
+const money = (value: number, currency = "CZK") => new Intl.NumberFormat("cs-CZ", { style: "currency", currency }).format(value);
+const shortDate = (value: string | null) => value ? new Intl.DateTimeFormat("cs-CZ", { dateStyle: "medium" }).format(new Date(value)) : "—";
+
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [], cell = "", quoted = false;
+  const source = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i];
+    if (ch === '"' && quoted && source[i + 1] === '"') { cell += '"'; i++; }
+    else if (ch === '"') quoted = !quoted;
+    else if ((ch === ";" || ch === ",") && !quoted) { row.push(cell.trim()); cell = ""; }
+    else if ((ch === "\n" || ch === "\r") && !quoted) {
+      if (ch === "\r" && source[i + 1] === "\n") i++;
+      row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = "";
+    } else cell += ch;
+  }
+  row.push(cell.trim()); if (row.some(Boolean)) rows.push(row);
+  return rows;
+}
+
+export default function CrmOperations({ client, inquiries, role, onRefresh }: {
+  client: SupabaseClient; inquiries: Inquiry[]; role: string; onRefresh: () => Promise<void>;
+}) {
+  const [tab, setTab] = useState("zakazky");
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [audit, setAudit] = useState<{id:number;entity_type:string;entity_id:string;action:string;actor_id:string|null;occurred_at:string}[]>([]);
+  const [selectedInquiry, setSelectedInquiry] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [taskForm, setTaskForm] = useState({ title: "", description: "", inquiry_id: "", due_at: "", priority: "normal", assigned_to: "" });
+  const [activityForm, setActivityForm] = useState({ inquiry_id: "", channel: "note", direction: "internal", subject: "", body: "" });
+  const [quoteForm, setQuoteForm] = useState({ inquiry_id: "", amount: "", currency: "CZK", valid_until: "", notes: "" });
+  const [importSummary, setImportSummary] = useState("");
+  const manager = role === "admin" || role === "manager";
+  const admin = role === "admin";
+
+  const load = useCallback(async () => {
+    const [t,a,q,p,l] = await Promise.all([
+      client.from("crm_tasks").select("id,title,description,due_at,priority,status,inquiry_id,assigned_to").order("due_at",{ascending:true}),
+      client.from("communication_logs").select("id,inquiry_id,channel,direction,subject,body,occurred_at").order("occurred_at",{ascending:false}).limit(100),
+      client.from("crm_quotes").select("id,inquiry_id,quote_number,amount,currency,status,valid_until,notes").order("created_at",{ascending:false}),
+      client.from("profiles").select("id,email,role").order("email"),
+      client.from("crm_audit_logs").select("id,entity_type,entity_id,action,actor_id,occurred_at").order("occurred_at",{ascending:false}).limit(60),
+    ]);
+    if(t.error) setError(t.error.message); else setTasks((t.data ?? []) as Task[]);
+    if(a.error) setError(a.error.message); else setActivities((a.data ?? []) as Activity[]);
+    if(q.error) setError(q.error.message); else setQuotes((q.data ?? []) as Quote[]);
+    if(p.error) setError(p.error.message); else setProfiles((p.data ?? []) as Profile[]);
+    if(l.error && manager) setError(l.error.message); else setAudit((l.data ?? []) as typeof audit);
+  },[client,manager]);
+
+  useEffect(() => { void load(); },[load]);
+  useEffect(() => { if(!selectedInquiry && inquiries.length) setSelectedInquiry(inquiries[0].id); },[inquiries,selectedInquiry]);
+
+  const selected = inquiries.find(i => i.id === selectedInquiry);
+  const totalPipeline = inquiries.reduce((sum,i)=>sum+Number(i.estimated_value ?? 0),0);
+  const wonValue = inquiries.filter(i=>i.status==="accepted"||i.status==="completed").reduce((sum,i)=>sum+Number(i.estimated_value ?? 0),0);
+  const overdueTasks = tasks.filter(t=>t.status!=="done"&&t.status!=="cancelled"&&t.due_at&&new Date(t.due_at)<new Date()).length;
+  const openTasks = tasks.filter(t=>t.status==="open"||t.status==="in_progress").length;
+
+  async function saveInquiry(e: FormEvent) {
+    e.preventDefault(); if(!selected) return;
+    setBusy(true); setError(""); setMessage("");
+    const tags = (document.getElementById("crm-tags") as HTMLInputElement | null)?.value.split(",").map(x=>x.trim()).filter(Boolean) ?? [];
+    const {error:e1}=await client.from("inquiries").update({
+      estimated_value: selected.estimated_value ?? null, currency: selected.currency || "CZK",
+      expected_close_date: selected.expected_close_date || null, next_follow_up_at: selected.next_follow_up_at || null,
+      source: selected.source || "web", tags, lost_reason: selected.lost_reason || null, updated_at:new Date().toISOString()
+    }).eq("id",selected.id);
+    setBusy(false); if(e1) setError(e1.message); else {setMessage("Údaje zakázky byly uloženy."); await onRefresh(); await load();}
+  }
+
+  async function createTask(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setError(""); setMessage("");
+    const {error:e1}=await client.from("crm_tasks").insert({
+      title:taskForm.title, description:taskForm.description||null, inquiry_id:taskForm.inquiry_id||null,
+      due_at:taskForm.due_at?new Date(taskForm.due_at).toISOString():null, priority:taskForm.priority,
+      assigned_to:taskForm.assigned_to||null
+    });
+    setBusy(false); if(e1) setError(e1.message); else {setTaskForm({title:"",description:"",inquiry_id:"",due_at:"",priority:"normal",assigned_to:""});setMessage("Úkol byl vytvořen.");await load();}
+  }
+
+  async function changeTask(task: Task, patch: Partial<Task>) {
+    const {error:e1}=await client.from("crm_tasks").update({...patch,...(patch.status==="done"?{completed_at:new Date().toISOString()}:{updated_at:new Date().toISOString()})}).eq("id",task.id);
+    if(e1) setError(e1.message); else await load();
+  }
+
+  async function createActivity(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setError(""); setMessage("");
+    const {data:{user}}=await client.auth.getUser();
+    const {error:e1}=await client.from("communication_logs").insert({
+      inquiry_id:activityForm.inquiry_id||null, channel:activityForm.channel, direction:activityForm.direction,
+      subject:activityForm.subject||null, body:activityForm.body, created_by:user?.id
+    });
+    setBusy(false); if(e1) setError(e1.message); else {setActivityForm({inquiry_id:"",channel:"note",direction:"internal",subject:"",body:""});setMessage("Záznam komunikace byl uložen.");await load();}
+  }
+
+  async function createQuote(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setError(""); setMessage("");
+    const {data:{user}}=await client.auth.getUser();
+    const quoteNumber = "NAB-"+new Date().getFullYear()+"-"+Date.now().toString().slice(-6);
+    const {error:e1}=await client.from("crm_quotes").insert({
+      inquiry_id:quoteForm.inquiry_id, quote_number:quoteNumber, amount:Number(quoteForm.amount),
+      currency:quoteForm.currency, valid_until:quoteForm.valid_until||null, notes:quoteForm.notes||null, created_by:user?.id
+    });
+    setBusy(false); if(e1) setError(e1.message); else {setQuoteForm({inquiry_id:"",amount:"",currency:"CZK",valid_until:"",notes:""});setMessage("Cenová nabídka byla založena: "+quoteNumber);await load();}
+  }
+
+  async function importFile(file?: File) {
+    if(!file) return;
+    setBusy(true); setError(""); setMessage(""); setImportSummary("");
+    try {
+      const matrix=parseCsv(await file.text());
+      if(matrix.length<2) throw new Error("Soubor neobsahuje žádné datové řádky.");
+      const normalize=(s:string)=>s.toLocaleLowerCase("cs").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+      const headers=matrix[0].map(normalize);
+      const find=(...names:string[])=>headers.findIndex(h=>names.some(n=>h===normalize(n)));
+      const idx={full_name:find("Jméno","Jméno a příjmení","full_name","name"),company:find("Společnost","company"),email:find("E-mail","email"),phone:find("Telefon","phone"),service_type:find("Služba","Typ služby","service_type"),description:find("Popis","description"),source:find("Zdroj","source")};
+      for(const required of ["full_name","email","service_type","description"] as const) if(idx[required]<0) throw new Error("Chybí povinný sloupec: "+required);
+      const rows=matrix.slice(1).filter(row=>row.some(Boolean)).map(row=>Object.fromEntries(Object.entries(idx).map(([key,index])=>[key,index>=0?row[index]??"": ""])));
+      if(rows.length>500) throw new Error("Najednou lze importovat maximálně 500 řádků.");
+      const {data,error:e1}=await client.rpc("import_crm_inquiries",{p_rows:rows});
+      if(e1) throw e1;
+      setImportSummary("Úspěšně importováno "+data+" poptávek. Stávající zákazníci se stejným e-mailem byli aktualizováni.");
+      await onRefresh(); await load();
+    } catch(e) {setError(e instanceof Error?e.message:"Import se nezdařil.");}
+    setBusy(false);
+  }
+
+  async function changeRole(profile: Profile, nextRole: string) {
+    const {error:e1}=await client.rpc("set_crm_user_role",{p_user_id:profile.id,p_role:nextRole});
+    if(e1) setError(e1.message); else {setMessage("Role uživatele byla změněna.");await load();}
+  }
+
+  const nav = [
+    ["zakazky","Zakázky"],["ukoly","Úkoly"],["komunikace","Komunikace"],["nabidky","Nabídky"],
+    ["import","Import dat"],["tym","Tým a role"],["audit","Historie změn"]
+  ].filter(([key]) => (key!=="tym"||admin)&&(key!=="audit"||manager)&&(key!=="nabidky"||manager)&&(key!=="import"||manager));
+
+  return <section className="crmOps">
+    <div className="opsMetrics">
+      <article><span>HODNOTA PIPELINE</span><strong>{money(totalPipeline)}</strong><small>Součet zadaných odhadů</small></article>
+      <article><span>PŘIJATÉ ZAKÁZKY</span><strong>{money(wonValue)}</strong><small>Přijato a dokončeno</small></article>
+      <article><span>OTEVŘENÉ ÚKOLY</span><strong>{openTasks}</strong><small>{overdueTasks} po termínu</small></article>
+      <article><span>AKTIVNÍ NABÍDKY</span><strong>{quotes.filter(q=>q.status==="draft"||q.status==="sent").length}</strong><small>{quotes.length} celkem</small></article>
+    </div>
+    <nav className="opsTabs" aria-label="CRM moduly">{nav.map(([key,label])=><button key={key} className={tab===key?"active":""} onClick={()=>setTab(key)}>{label}</button>)}</nav>
+    {message&&<p className="success">{message}</p>}{error&&<p className="error">{error}</p>}
+    {tab==="zakazky"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">DEAL MANAGEMENT</p><h2>Obchodní údaje zakázky</h2></div><select value={selectedInquiry} onChange={e=>setSelectedInquiry(e.target.value)}>{inquiries.map(i=><option key={i.id} value={i.id}>{i.customers.full_name} · {i.service_type}</option>)}</select></div>
+      {selected?<form className="opsForm" onSubmit={saveInquiry}>
+        <label>Odhadovaná hodnota<input type="number" min="0" step="0.01" value={selected.estimated_value??""} onChange={e=>{const v=e.target.value;void onRefresh;setSelectedInquiry(selected.id);(selected as Inquiry).estimated_value=v===""?null:Number(v);}}/></label>
+        <label>Měna<select value={selected.currency??"CZK"} onChange={e=>{selected.currency=e.target.value;setSelectedInquiry(selected.id);}}><option>CZK</option><option>EUR</option><option>USD</option><option>GBP</option></select></label>
+        <label>Očekávané uzavření<input type="date" value={selected.expected_close_date??""} onChange={e=>{selected.expected_close_date=e.target.value;setSelectedInquiry(selected.id);}}/></label>
+        <label>Další kontakt<input type="datetime-local" value={selected.next_follow_up_at?new Date(selected.next_follow_up_at).toISOString().slice(0,16):""} onChange={e=>{selected.next_follow_up_at=e.target.value?new Date(e.target.value).toISOString():null;setSelectedInquiry(selected.id);}}/></label>
+        <label>Zdroj poptávky<select value={selected.source??"web"} onChange={e=>{selected.source=e.target.value;setSelectedInquiry(selected.id);}}>{["web","telefon","e-mail","doporučení","sociální sítě","osobně","import","jiný"].map(x=><option key={x}>{x}</option>)}</select></label>
+        <label>Štítky (oddělené čárkou)<input id="crm-tags" defaultValue={(selected.tags??[]).join(", ")} placeholder="VIP, urgentní, rekonstrukce"/></label>
+        <label className="opsWide">Důvod zamítnutí<textarea value={selected.lost_reason??""} onChange={e=>{selected.lost_reason=e.target.value;setSelectedInquiry(selected.id);}} rows={2}/></label>
+        <button className="primary" disabled={busy}>Uložit údaje zakázky</button>
+      </form>:<p className="empty">Zatím nejsou evidované žádné poptávky.</p>}
+      <div className="opsTableWrap"><table className="opsTable"><thead><tr><th>ZÁKAZNÍK</th><th>HODNOTA</th><th>DALŠÍ KONTAKT</th><th>ZDROJ</th><th>ŠTÍTKY</th></tr></thead><tbody>{inquiries.map(i=><tr key={i.id}><td>{i.customers.full_name}</td><td>{i.estimated_value?money(Number(i.estimated_value),i.currency??"CZK"):"—"}</td><td>{shortDate(i.next_follow_up_at??null)}</td><td>{i.source??"web"}</td><td>{(i.tags??[]).join(", ")||"—"}</td></tr>)}</tbody></table></div>
+    </div>}
+    {tab==="ukoly"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">FOLLOW-UP & REMINDERS</p><h2>Úkoly a připomínky</h2></div><span>{overdueTasks} po termínu</span></div>
+      {manager&&<form className="opsForm" onSubmit={createTask}><label>Název úkolu<input required minLength={2} maxLength={180} value={taskForm.title} onChange={e=>setTaskForm({...taskForm,title:e.target.value})} placeholder="Zavolat zákazníkovi"/></label><label>Navázaná poptávka<select value={taskForm.inquiry_id} onChange={e=>setTaskForm({...taskForm,inquiry_id:e.target.value})}><option value="">Bez vazby</option>{inquiries.map(i=><option key={i.id} value={i.id}>{i.customers.full_name} · {i.service_type}</option>)}</select></label><label>Termín<input type="datetime-local" value={taskForm.due_at} onChange={e=>setTaskForm({...taskForm,due_at:e.target.value})}/></label><label>Priorita<select value={taskForm.priority} onChange={e=>setTaskForm({...taskForm,priority:e.target.value})}><option value="low">Nízká</option><option value="normal">Normální</option><option value="high">Vysoká</option><option value="urgent">Urgentní</option></select></label><label>Přiřadit uživateli<select value={taskForm.assigned_to} onChange={e=>setTaskForm({...taskForm,assigned_to:e.target.value})}><option value="">Nepřiřazeno</option>{profiles.filter(p=>p.role!=="user").map(p=><option key={p.id} value={p.id}>{p.email}</option>)}</select></label><label>Popis<input value={taskForm.description} onChange={e=>setTaskForm({...taskForm,description:e.target.value})} placeholder="Co je potřeba udělat?"/></label><button className="primary" disabled={busy}>Přidat úkol</button></form>}
+      <div className="opsTaskList">{tasks.map(t=><article key={t.id} className={"opsTask "+(t.due_at&&new Date(t.due_at)<new Date()&&t.status!=="done"?"overdue":"")}><div><strong>{t.title}</strong><p>{inquiries.find(i=>i.id===t.inquiry_id)?.customers.full_name??"Bez zákazníka"} · {t.description??"Bez popisu"}</p><small>{t.due_at?shortDate(t.due_at):"Bez termínu"} · Priorita: {t.priority}</small></div><div><span className={"taskState "+t.status}>{t.status==="done"?"Hotovo":t.status==="in_progress"?"Probíhá":t.status==="cancelled"?"Zrušeno":"Otevřeno"}</span>{manager&&<select value={t.status} onChange={e=>void changeTask(t,{status:e.target.value})}><option value="open">Otevřeno</option><option value="in_progress">Probíhá</option><option value="done">Hotovo</option><option value="cancelled">Zrušeno</option></select>}</div></article>)}{!tasks.length&&<p className="empty">Zatím žádné úkoly.</p>}</div>
+    </div>}
+    {tab==="komunikace"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">CUSTOMER TIMELINE</p><h2>Historie komunikace</h2></div><span>{activities.length} záznamů</span></div><form className="opsForm" onSubmit={createActivity}><label>Pop­távka<select value={activityForm.inquiry_id} onChange={e=>setActivityForm({...activityForm,inquiry_id:e.target.value})}><option value="">Interní poznámka bez vazby</option>{inquiries.map(i=><option key={i.id} value={i.id}>{i.customers.full_name} · {i.service_type}</option>)}</select></label><label>Typ<select value={activityForm.channel} onChange={e=>setActivityForm({...activityForm,channel:e.target.value})}><option value="note">Poznámka</option><option value="call">Telefonát</option><option value="email">E-mail</option><option value="meeting">Schůzka</option><option value="sms">SMS</option><option value="other">Jiné</option></select></label><label>Směr<select value={activityForm.direction} onChange={e=>setActivityForm({...activityForm,direction:e.target.value})}><option value="internal">Interní</option><option value="inbound">Příchozí</option><option value="outbound">Odchozí</option></select></label><label>Předmět<input value={activityForm.subject} onChange={e=>setActivityForm({...activityForm,subject:e.target.value})} placeholder="Např. domluva prohlídky"/></label><label className="opsWide">Záznam<textarea required minLength={1} maxLength={10000} rows={3} value={activityForm.body} onChange={e=>setActivityForm({...activityForm,body:e.target.value})} placeholder="Co se řešilo a jaký je další krok?"/></label><button className="primary" disabled={busy}>Uložit záznam</button></form><div className="opsTimeline">{activities.map(a=><article key={a.id}><span className="timelineDot"/><div><strong>{a.subject||({note:"Poznámka",call:"Telefonát",email:"E-mail",meeting:"Schůzka",sms:"SMS"} as Record<string,string>)[a.channel]||a.channel}</strong><small>{inquiries.find(i=>i.id===a.inquiry_id)?.customers.full_name??"Interní"} · {shortDate(a.occurred_at)} · {a.direction}</small><p>{a.body}</p></div></article>)}</div></div>}
+    {tab==="nabidky"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">QUOTATIONS</p><h2>Cenové nabídky</h2></div><span>{quotes.length} celkem</span></div><form className="opsForm" onSubmit={createQuote}><label>Zakázka<select required value={quoteForm.inquiry_id} onChange={e=>setQuoteForm({...quoteForm,inquiry_id:e.target.value})}><option value="">Vyberte poptávku</option>{inquiries.map(i=><option key={i.id} value={i.id}>{i.customers.full_name} · {i.service_type}</option>)}</select></label><label>Cena<input required type="number" min="0" step="0.01" value={quoteForm.amount} onChange={e=>setQuoteForm({...quoteForm,amount:e.target.value})}/></label><label>Měna<select value={quoteForm.currency} onChange={e=>setQuoteForm({...quoteForm,currency:e.target.value})}><option>CZK</option><option>EUR</option><option>USD</option><option>GBP</option></select></label><label>Platnost do<input type="date" value={quoteForm.valid_until} onChange={e=>setQuoteForm({...quoteForm,valid_until:e.target.value})}/></label><label className="opsWide">Poznámka<textarea rows={2} value={quoteForm.notes} onChange={e=>setQuoteForm({...quoteForm,notes:e.target.value})}/></label><button className="primary" disabled={busy}>Vytvořit nabídku</button></form><div className="opsTableWrap"><table className="opsTable"><thead><tr><th>ČÍSLO</th><th>ZÁKAZNÍK</th><th>CENA</th><th>PLATNOST</th><th>STAV</th><th>AKCE</th></tr></thead><tbody>{quotes.map(q=><tr key={q.id}><td>{q.quote_number}</td><td>{inquiries.find(i=>i.id===q.inquiry_id)?.customers.full_name??"—"}</td><td>{money(Number(q.amount),q.currency)}</td><td>{shortDate(q.valid_until)}</td><td>{q.status}</td><td><select value={q.status} onChange={async e=>{const {error:e1}=await client.from("crm_quotes").update({status:e.target.value,...(e.target.value==="sent"?{sent_at:new Date().toISOString()}:["accepted","rejected"].includes(e.target.value)?{decided_at:new Date().toISOString()}:{})}).eq("id",q.id);if(e1)setError(e1.message);else await load();}}><option value="draft">Koncept</option><option value="sent">Odesláno</option><option value="accepted">Přijato</option><option value="rejected">Zamítnuto</option><option value="expired">Vypršelo</option></select></td></tr>)}</tbody></table></div></div>}
+    {tab==="import"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">DATA MIGRATION</p><h2>Import poptávek z CSV</h2></div><span>Max. 500 řádků</span></div><p className="opsHelp">Nahrajte CSV z Excelu. Podporujeme oddělovač středník nebo čárku, české i anglické názvy sloupců. Povinné sloupce: Jméno, E-mail, Služba a Popis. Zákazníci se stejným e-mailem se sloučí.</p><label className="fileDrop">Vybrat CSV soubor<input type="file" accept=".csv,text/csv" disabled={busy} onChange={e=>void importFile(e.target.files?.[0])}/></label>{importSummary&&<p className="success">{importSummary}</p>}</div>}
+    {tab==="tym"&&admin&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">ACCESS CONTROL</p><h2>Uživatelé a role</h2></div><span>{profiles.length} účtů</span></div><p className="opsHelp">Role určují přístup do CRM. Změny rolí může provádět pouze administrátor. Nový účet musí být nejprve vytvořen v Supabase Auth.</p><div className="opsTableWrap"><table className="opsTable"><thead><tr><th>E-MAIL</th><th>ROLE</th><th>ZMĚNIT ROLI</th></tr></thead><tbody>{profiles.map(p=><tr key={p.id}><td>{p.email}</td><td>{p.role}</td><td><select value={p.role} onChange={e=>void changeRole(p,e.target.value)}><option value="admin">Administrátor</option><option value="manager">Manažer</option><option value="worker">Pracovník</option><option value="user">Bez přístupu</option></select></td></tr>)}</tbody></table></div></div>}
+    {tab==="audit"&&manager&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">SECURITY & TRACEABILITY</p><h2>Historie změn</h2></div><span>Posledních {audit.length} událostí</span></div><div className="opsTableWrap"><table className="opsTable"><thead><tr><th>ČAS</th><th>OBJEKT</th><th>AKCE</th><th>ID ZÁZNAMU</th><th>UŽIVATEL</th></tr></thead><tbody>{audit.map(a=><tr key={a.id}><td>{shortDate(a.occurred_at)}</td><td>{a.entity_type}</td><td>{a.action}</td><td>{a.entity_id}</td><td>{profiles.find(p=>p.id===a.actor_id)?.email??"Systém / neznámý"}</td></tr>)}</tbody></table></div></div>}
+  </section>;
+}
