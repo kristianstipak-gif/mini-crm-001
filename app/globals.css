@@ -33,3 +33,22 @@
 @media(max-width:600px){.cookieNotice{left:10px;right:10px;bottom:10px;display:block;padding:15px}.cookieNoticeButton{margin-top:12px;width:100%}.legalShell{padding:25px 19px 65px}.legalBack{margin-bottom:30px}.legalShell p,.legalShell li{font-size:13px}.footerLegal{justify-content:flex-start;width:100%}footer{align-items:flex-start}}
 
 .turnstileWrap{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:74px;padding-top:2px}.turnstileWrap span{font-size:10px;color:#89938c}.actions{flex-wrap:wrap}.actions button{white-space:nowrap}
+
+
+/* CRM pipeline board */
+.tableHeadActions{display:flex;gap:8px;flex-wrap:wrap}
+.pipelineBoard{display:grid;grid-template-columns:repeat(6,minmax(205px,1fr));gap:12px;min-width:1320px;align-items:start}
+.pipelineColumn{background:#f6f8f5;border:1px solid var(--line);border-radius:8px;padding:11px;min-height:180px}
+.pipelineColumnHead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 3px 12px;border-bottom:1px solid #e5eae4;margin-bottom:10px}
+.pipelineColumnHead strong{font-size:11px;color:#405247}
+.pipelineColumnHead span{font:10px var(--mono);color:#718077;background:#e9eee8;border-radius:20px;padding:4px 7px}
+.pipelineEmpty{font-size:10px;color:#9aa39d;text-align:center;padding:22px 4px}
+.pipelineCard{background:#fff;border:1px solid #e3e9e1;border-radius:7px;padding:12px;margin-bottom:9px;box-shadow:0 2px 6px #20352808}
+.pipelineCard>strong{display:block;font-size:12px;color:#26382d}
+.pipelineCard>small{display:block;color:#89938c;font-size:9px;margin-top:4px;overflow-wrap:anywhere}
+.pipelineCard>p{font-size:10px;color:#53645a;margin:10px 0 0}
+.pipelineCard .pipelineDescription{color:#87928a;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pipelineCardFoot{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-top:1px solid #edf0ec;margin-top:11px;padding-top:10px}
+.pipelineCardFoot>small{font-size:9px;color:#89938c}
+.pipelineCardFoot select{max-width:100%;width:100%;font-size:9px}
+@media(max-width:560px){.tableHeadActions{width:100%}.tableHeadActions button{flex:1}}
