@@ -64,6 +64,44 @@ create table if not exists public.crm_quotes (
 );
 create index if not exists crm_quotes_inquiry_idx on public.crm_quotes(inquiry_id,created_at desc);
 
+-- Private file storage for quotes and inquiry documents.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values (
+  'crm-attachments','crm-attachments',false,10485760,
+  array['application/pdf','image/jpeg','image/png','image/webp','text/plain','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+)
+on conflict (id) do update set public=false,file_size_limit=10485760,
+allowed_mime_types=excluded.allowed_mime_types;
+
+create table if not exists public.crm_attachments (
+  id uuid primary key default gen_random_uuid(),
+  inquiry_id uuid not null references public.inquiries(id) on delete cascade,
+  quote_id uuid references public.crm_quotes(id) on delete set null,
+  file_name text not null check (char_length(file_name) between 1 and 255),
+  storage_path text not null unique,
+  mime_type text,
+  file_size bigint not null check (file_size between 1 and 10485760),
+  uploaded_by uuid references auth.users(id) on delete set null default auth.uid(),
+  created_at timestamptz not null default now()
+);
+create index if not exists crm_attachments_inquiry_idx on public.crm_attachments(inquiry_id,created_at desc);
+alter table public.crm_attachments enable row level security;
+drop policy if exists "CRM managers read attachments" on public.crm_attachments;
+create policy "CRM managers read attachments" on public.crm_attachments for select to authenticated using (private.is_crm_manager());
+drop policy if exists "CRM managers add attachments" on public.crm_attachments;
+create policy "CRM managers add attachments" on public.crm_attachments for insert to authenticated with check (private.is_crm_manager() and uploaded_by=auth.uid());
+drop policy if exists "CRM managers delete attachments" on public.crm_attachments;
+create policy "CRM managers delete attachments" on public.crm_attachments for delete to authenticated using (private.is_crm_manager());
+
+drop policy if exists "CRM managers read attachment objects" on storage.objects;
+create policy "CRM managers read attachment objects" on storage.objects for select to authenticated using (bucket_id='crm-attachments' and private.is_crm_manager());
+drop policy if exists "CRM managers upload attachment objects" on storage.objects;
+create policy "CRM managers upload attachment objects" on storage.objects for insert to authenticated with check (bucket_id='crm-attachments' and private.is_crm_manager());
+drop policy if exists "CRM managers update attachment objects" on storage.objects;
+create policy "CRM managers update attachment objects" on storage.objects for update to authenticated using (bucket_id='crm-attachments' and private.is_crm_manager()) with check (bucket_id='crm-attachments' and private.is_crm_manager());
+drop policy if exists "CRM managers delete attachment objects" on storage.objects;
+create policy "CRM managers delete attachment objects" on storage.objects for delete to authenticated using (bucket_id='crm-attachments' and private.is_crm_manager());
+
 create table if not exists public.crm_audit_logs (
   id bigint generated always as identity primary key,
   entity_type text not null,
@@ -194,7 +232,8 @@ as $$
 declare r jsonb; v_customer_id uuid; v_count integer := 0;
 begin
   if not private.is_crm_manager() then raise exception 'Nemáte oprávnění importovat data.'; end if;
-  if coalesce(jsonb_typeof(p_rows),'') <> 'array' or jsonb_array_length(p_rows)>500 then raise exception 'Import musí obsahovat nejvýše 500 řádků.'; end if;
+  if coalesce(jsonb_typeof(p_rows),'') <> 'array' then raise exception 'Import musí být seznam řádků.'; end if;
+  if jsonb_array_length(p_rows)>500 then raise exception 'Import musí obsahovat nejvýše 500 řádků.'; end if;
   for r in select value from jsonb_array_elements(p_rows) loop
     if length(trim(coalesce(r->>'full_name',''))) < 2 or length(trim(coalesce(r->>'email',''))) < 5
       or position('@' in (r->>'email')) < 2
@@ -247,8 +286,10 @@ drop trigger if exists crm_audit_communication on public.communication_logs;
 create trigger crm_audit_communication after insert or update or delete on public.communication_logs for each row execute function private.log_crm_change();
 drop trigger if exists crm_audit_quotes on public.crm_quotes;
 create trigger crm_audit_quotes after insert or update or delete on public.crm_quotes for each row execute function private.log_crm_change();
+drop trigger if exists crm_audit_attachments on public.crm_attachments;
+create trigger crm_audit_attachments after insert or update or delete on public.crm_attachments for each row execute function private.log_crm_change();
 
 grant usage on schema public to authenticated;
-grant select,insert,update,delete on public.crm_tasks,public.communication_logs,public.crm_quotes to authenticated;
+grant select,insert,update,delete on public.crm_tasks,public.communication_logs,public.crm_quotes,public.crm_attachments to authenticated;
 grant select on public.crm_audit_logs to authenticated;
 grant usage,select on sequence public.crm_audit_logs_id_seq to authenticated;
