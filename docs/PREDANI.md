@@ -52,3 +52,14 @@ Neuzavřené poptávky ve stavech new, contacted, offer_sent a rejected se mažo
 - Produkční zákaznická data nepoužívat pro testování, pokud to není nezbytné a schválené.
 
 Tento protokol popisuje technický stav a provozní předání. Není právním stanoviskem ani certifikací souladu s GDPR.
+
+
+## Automatizace a monitoring — doplnění 27. 11. 2026
+
+V repozitáři jsou nyní připraveny:
+- CI lint + production build při push/PR do `main` a ručně.
+- Denní HTTP smoke test veřejné homepage a tří právních stránek.
+- Týdenní Dependabot pull requesty pro npm a GitHub Actions.
+- Přehled v [docs/AUTOMATIZACE.md](https://github.com/kristianstipak-gif/mini-crm-001/blob/main/docs/AUTOMATIZACE.md).
+
+Tyto workflow jsou commitnuté do výchozí větve. Jejich skutečný provozní stav se potvrdí až po prvních bězích v GitHub Actions. CI záměrně používá pouze placeholder veřejných proměnných; produkční tajné údaje nepoužívá. Denní monitor kontroluje pouze HTTP dostupnost, nikoli úspěšné zápisy do DB nebo lidské Turnstile ověření.
