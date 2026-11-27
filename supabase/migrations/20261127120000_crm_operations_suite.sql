@@ -176,6 +176,11 @@ as $$
 begin
   if not private.is_admin() then raise exception 'Pouze administrátor může měnit role.'; end if;
   if p_role not in ('admin','manager','worker','user') then raise exception 'Neplatná role.'; end if;
+  if exists(select 1 from public.profiles where id=p_user_id and role='admin')
+     and p_role<>'admin'
+     and (select count(*) from public.profiles where role='admin')<=1 then
+    raise exception 'Nelze odebrat poslednímu administrátorovi administrátorskou roli.';
+  end if;
   update public.profiles set role=p_role where id=p_user_id;
   if not found then raise exception 'Uživatel nebyl nalezen.'; end if;
 end;
@@ -189,12 +194,18 @@ as $$
 declare r jsonb; v_customer_id uuid; v_count integer := 0;
 begin
   if not private.is_crm_manager() then raise exception 'Nemáte oprávnění importovat data.'; end if;
-  if jsonb_typeof(p_rows) <> 'array' or jsonb_array_length(p_rows)>500 then raise exception 'Import musí obsahovat nejvýše 500 řádků.'; end if;
+  if coalesce(jsonb_typeof(p_rows),'') <> 'array' or jsonb_array_length(p_rows)>500 then raise exception 'Import musí obsahovat nejvýše 500 řádků.'; end if;
   for r in select value from jsonb_array_elements(p_rows) loop
     if length(trim(coalesce(r->>'full_name',''))) < 2 or length(trim(coalesce(r->>'email',''))) < 5
       or position('@' in (r->>'email')) < 2
       or length(trim(coalesce(r->>'service_type',''))) < 2
-      or length(trim(coalesce(r->>'description',''))) < 10 then
+      or length(trim(coalesce(r->>'description',''))) < 10
+      or length(trim(coalesce(r->>'full_name',''))) > 120
+      or length(trim(coalesce(r->>'email',''))) > 254
+      or length(trim(coalesce(r->>'service_type',''))) > 100
+      or length(trim(coalesce(r->>'description',''))) > 5000
+      or length(coalesce(r->>'company','')) > 160
+      or length(coalesce(r->>'phone','')) > 40 then
       raise exception 'Import obsahuje neplatný řádek (jméno, e-mail, služba nebo popis).';
     end if;
     insert into public.customers(full_name,company,email,phone)
