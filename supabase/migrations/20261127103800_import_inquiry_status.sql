@@ -38,7 +38,7 @@ begin
     )
     values(
       v_customer_id,trim(r->>'service_type'),trim(r->>'description'),
-      coalesce(nullif(trim(r->>'status'),''),'new'),
+      coalesce(nullif(trim(r->>'status'),''),'new')::public.inquiry_status,
       nullif(trim(r->>'estimated_value'),'')::numeric,
       coalesce(nullif(trim(r->>'currency'),''),'CZK'),
       nullif(trim(r->>'expected_close_date'),'')::date,
