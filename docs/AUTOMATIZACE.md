@@ -19,7 +19,7 @@ Tento dokument popisuje automatické úlohy v repozitáři. Stav je nutné ově�
 - GitHub Actions schedule běží podle cron plánu; GitHub upozorňuje, že naplánované běhy mohou být při vysoké zátěži opožděné.
 - CI používá placeholder veřejné proměnné pouze pro build. Nepřipojuje se k produkční databázi.
 - Veřejný monitor kontroluje pouze dostupnost HTTP stránek; nenahrazuje skutečný test formuláře a administrace.
-- Dependabot vytváří pull requesty. Aktualizace je nutné zkontrolovat a projít CI před sloučením.
+- Dependabot vytváří pull requesty pouze pro minor/patch aktualizace; major verze jsou v konfiguraci blokované. První inicializační běh už otevřel několik major PR (Next 16, TypeScript 7 a GitHub Actions v7); tyto stávající návrhy nejsou sloučené a musí být ručně posouzené nebo zavřené. Aktualizace je nutné zkontrolovat a projít CI před sloučením.
 - Backup workflow čeká na repository secret SUPABASE_DB_URL. Tajný connection string nesmí být uložen do repozitáře ani poslán v chatu.
 
 ## Ruční kontrola
