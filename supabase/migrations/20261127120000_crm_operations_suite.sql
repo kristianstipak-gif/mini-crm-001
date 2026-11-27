@@ -72,9 +72,9 @@ as $crm$
 $crm$;
 create or replace function private.is_crm_manager()
 returns boolean language sql stable security definer set search_path = ''
-as $
+as $crm$
   select exists(select 1 from public.profiles where id=auth.uid() and role in ('admin','manager'));
-$;
+$crm$;
 
 -- Private file storage for quotes and inquiry documents.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
