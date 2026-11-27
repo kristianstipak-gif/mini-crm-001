@@ -70,6 +70,8 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
   const [activityForm, setActivityForm] = useState({ inquiry_id: "", channel: "note", direction: "internal", subject: "", body: "" });
   const [quoteForm, setQuoteForm] = useState({ inquiry_id: "", amount: "", currency: "CZK", valid_until: "", notes: "" });
   const [importSummary, setImportSummary] = useState("");
+  const [pendingImportRows, setPendingImportRows] = useState<Record<string,string>[]>([]);
+  const [duplicateImportEmails, setDuplicateImportEmails] = useState<string[]>([]);
   const [dealForm, setDealForm] = useState({ estimated_value: "", currency: "CZK", expected_close_date: "", next_follow_up_at: "", source: "web", tags: "", lost_reason: "" });
   const manager = role === "admin" || role === "manager";
   const admin = role === "admin";
@@ -172,6 +174,7 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
   async function importFile(file?: File) {
     if(!file) return;
     setBusy(true); setError(""); setMessage(""); setImportSummary("");
+    setPendingImportRows([]); setDuplicateImportEmails([]);
     try {
       const matrix=parseCsv(await file.text());
       if(matrix.length<2) throw new Error("Soubor neobsahuje žádné datové řádky.");
@@ -180,20 +183,43 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
       const find=(...names:string[])=>headers.findIndex(h=>names.some(n=>h===normalize(n)));
       const idx={full_name:find("Jméno","Jméno a příjmení","full_name","name"),company:find("Společnost","company"),email:find("E-mail","email"),phone:find("Telefon","phone"),service_type:find("Služba","Typ služby","service_type"),description:find("Popis","description"),estimated_value:find("Hodnota","estimated_value"),currency:find("Měna","currency"),expected_close_date:find("Termín uzavření","expected_close_date"),next_follow_up_at:find("Další kontakt","next_follow_up_at"),source:find("Zdroj","source"),tags:find("Štítky","tags"),lost_reason:find("Důvod zamítnutí","lost_reason"),status:find("Stav","status")};
       for(const required of ["full_name","email","service_type","description"] as const) if(idx[required]<0) throw new Error("Chybí povinný sloupec: "+required);
-      const rows=matrix.slice(1).filter(row=>row.some(Boolean)).map(row=>{
+      const rows=matrix.slice(1).filter(row=>row.some(Boolean)).map((row,rowIndex)=>{
         const item=Object.fromEntries(Object.entries(idx).map(([key,index])=>[key,index>=0?row[index]??"": ""])) as Record<string,string>;
-        if(idx.status>=0) {
-          const raw=(item.status??"").trim().toLocaleLowerCase("cs");
-          item.status=statusOptions.find(option=>option.value===raw||option.label.toLocaleLowerCase("cs")===raw)?.value??"new";
+        if(item.status?.trim()) {
+          const raw=item.status.trim().toLocaleLowerCase("cs");
+          const found=statusOptions.find(option=>option.value===raw||option.label.toLocaleLowerCase("cs")===raw);
+          if(!found) throw new Error("Neznámý stav na řádku "+(rowIndex+2)+": "+item.status);
+          item.status=found.value;
         }
+        const currency=(item.currency??"").trim().toUpperCase();
+        if(currency&&!["CZK","EUR","USD","GBP"].includes(currency)) throw new Error("Nepodporovaná měna na řádku "+(rowIndex+2)+".");
+        item.currency=currency;
+        if(item.estimated_value?.trim()&&!Number.isFinite(Number(item.estimated_value.replace(",", ".")))) throw new Error("Neplatná hodnota zakázky na řádku "+(rowIndex+2)+".");
+        if(item.next_follow_up_at?.trim()&&!Number.isFinite(Date.parse(item.next_follow_up_at))) throw new Error("Neplatný termín dalšího kontaktu na řádku "+(rowIndex+2)+". Použijte datum a čas ve formátu ISO.");
+        if(item.expected_close_date?.trim()&&!/^\d{4}-\d{2}-\d{2}$/.test(item.expected_close_date)) throw new Error("Neplatné datum uzavření na řádku "+(rowIndex+2)+". Použijte formát RRRR-MM-DD.");
         return item;
       });
+      if(!rows.length) throw new Error("Soubor neobsahuje žádné neprázdné řádky.");
       if(rows.length>500) throw new Error("Najednou lze importovat maximálně 500 řádků.");
-      const {data,error:e1}=await client.rpc("import_crm_inquiries",{p_rows:rows});
-      if(e1) throw e1;
-      setImportSummary("Úspěšně importováno "+data+" poptávek. Stávající zákazníci se stejným e-mailem byli aktualizováni.");
+      const emailCounts=rows.reduce<Record<string,number>>((acc,row)=>{const email=(row.email??"").trim().toLowerCase();if(email)acc[email]=(acc[email]??0)+1;return acc;},{});
+      const duplicates=Object.entries(emailCounts).filter(([,count])=>count>1).map(([email])=>email);
+      setPendingImportRows(rows);
+      setDuplicateImportEmails(duplicates);
+      setImportSummary("Náhled připraven. Data se zatím neuložila.");
+    } catch(e) {setError(e instanceof Error?e.message:"Soubor se nepodařilo načíst.");}
+    setBusy(false);
+  }
+
+  async function confirmImport() {
+    if(!pendingImportRows.length) return;
+    setBusy(true); setError(""); setMessage("");
+    const {data,error:e1}=await client.rpc("import_crm_inquiries",{p_rows:pendingImportRows});
+    if(e1) setError(e1.message);
+    else {
+      setImportSummary("Úspěšně importováno "+data+" poptávek. Zákazníci se stejným e-mailem byli aktualizováni.");
+      setPendingImportRows([]); setDuplicateImportEmails([]);
       await onRefresh(); await load();
-    } catch(e) {setError(e instanceof Error?e.message:"Import se nezdařil.");}
+    }
     setBusy(false);
   }
 
@@ -326,7 +352,15 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
     {tab==="komunikace"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">CUSTOMER TIMELINE</p><h2>Historie komunikace</h2></div><span>{activities.length} záznamů</span></div><form className="opsForm" onSubmit={createActivity}><label>Pop­távka<select required value={activityForm.inquiry_id} onChange={e=>setActivityForm({...activityForm,inquiry_id:e.target.value})}><option value="" disabled>Vyberte poptávku</option>{inquiries.map(i=><option key={i.id} value={i.id}>{i.customers.full_name} · {i.service_type}</option>)}</select></label><label>Typ<select value={activityForm.channel} onChange={e=>setActivityForm({...activityForm,channel:e.target.value})}><option value="note">Poznámka</option><option value="call">Telefonát</option><option value="email">E-mail</option><option value="meeting">Schůzka</option><option value="sms">SMS</option><option value="other">Jiné</option></select></label><label>Směr<select value={activityForm.direction} onChange={e=>setActivityForm({...activityForm,direction:e.target.value})}><option value="internal">Interní</option><option value="inbound">Příchozí</option><option value="outbound">Odchozí</option></select></label><label>Předmět<input value={activityForm.subject} onChange={e=>setActivityForm({...activityForm,subject:e.target.value})} placeholder="Např. domluva prohlídky"/></label><label className="opsWide">Záznam<textarea required minLength={1} maxLength={10000} rows={3} value={activityForm.body} onChange={e=>setActivityForm({...activityForm,body:e.target.value})} placeholder="Co se řešilo a jaký je další krok?"/></label><button className="primary" disabled={busy}>Uložit záznam</button></form><div className="opsTimeline">{activities.map(a=><article key={a.id}><span className="timelineDot"/><div><strong>{a.subject||({note:"Poznámka",call:"Telefonát",email:"E-mail",meeting:"Schůzka",sms:"SMS"} as Record<string,string>)[a.channel]||a.channel}</strong><small>{inquiries.find(i=>i.id===a.inquiry_id)?.customers.full_name??"Interní"} · {shortDate(a.occurred_at)} · {a.direction}</small><p>{a.body}</p></div></article>)}</div></div>}
     {tab==="nabidky"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">QUOTATIONS</p><h2>Cenové nabídky</h2></div><span>{quotes.length} celkem</span></div><form className="opsForm" onSubmit={createQuote}><label>Zakázka<select required value={quoteForm.inquiry_id} onChange={e=>setQuoteForm({...quoteForm,inquiry_id:e.target.value})}><option value="">Vyberte poptávku</option>{inquiries.map(i=><option key={i.id} value={i.id}>{i.customers.full_name} · {i.service_type}</option>)}</select></label><label>Cena<input required type="number" min="0" step="0.01" value={quoteForm.amount} onChange={e=>setQuoteForm({...quoteForm,amount:e.target.value})}/></label><label>Měna<select value={quoteForm.currency} onChange={e=>setQuoteForm({...quoteForm,currency:e.target.value})}><option>CZK</option><option>EUR</option><option>USD</option><option>GBP</option></select></label><label>Platnost do<input type="date" value={quoteForm.valid_until} onChange={e=>setQuoteForm({...quoteForm,valid_until:e.target.value})}/></label><label className="opsWide">Poznámka<textarea rows={2} value={quoteForm.notes} onChange={e=>setQuoteForm({...quoteForm,notes:e.target.value})}/></label><button className="primary" disabled={busy}>Vytvořit nabídku</button></form><div className="opsTableWrap"><table className="opsTable"><thead><tr><th>ČÍSLO</th><th>ZÁKAZNÍK</th><th>CENA</th><th>PLATNOST</th><th>STAV</th><th>AKCE</th></tr></thead><tbody>{quotes.map(q=><tr key={q.id}><td>{q.quote_number}</td><td>{inquiries.find(i=>i.id===q.inquiry_id)?.customers.full_name??"—"}</td><td>{money(Number(q.amount),q.currency)}</td><td>{shortDate(q.valid_until)}</td><td>{q.status}</td><td><button className="ghost" type="button" onClick={()=>printQuote(q)}>Tisk / PDF</button> <select value={q.status} onChange={async e=>{const {error:e1}=await client.from("crm_quotes").update({status:e.target.value,...(e.target.value==="sent"?{sent_at:new Date().toISOString()}:["accepted","rejected"].includes(e.target.value)?{decided_at:new Date().toISOString()}:{})}).eq("id",q.id);if(e1)setError(e1.message);else await load();}}><option value="draft">Koncept</option><option value="sent">Odesláno</option><option value="accepted">Přijato</option><option value="rejected">Zamítnuto</option><option value="expired">Vypršelo</option></select></td></tr>)}</tbody></table></div></div>}
     {tab==="prilohy"&&manager&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">PRIVATE DOCUMENTS</p><h2>Přílohy zakázek</h2></div><span>{attachments.length} souborů</span></div><label>Zakázka<select value={selectedInquiry} onChange={e=>setSelectedInquiry(e.target.value)}>{inquiries.map(i=><option key={i.id} value={i.id}>{i.customers.full_name} · {i.service_type}</option>)}</select></label><p className="opsHelp">Soukromé soubory do 10 MB: PDF, Word, obrázky a textové dokumenty. Přístup je omezen na manažery a administrátory.</p><label className="fileDrop">Nahrát přílohu<input type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.txt" disabled={busy||!selectedInquiry} onChange={e=>void uploadAttachment(e.target.files?.[0])}/></label><div className="opsTableWrap"><table className="opsTable"><thead><tr><th>SOUBOR</th><th>VELIKOST</th><th>NAHRÁNO</th><th>AKCE</th></tr></thead><tbody>{attachments.filter(a=>a.inquiry_id===selectedInquiry).map(a=><tr key={a.id}><td>{a.file_name}</td><td>{(a.file_size/1024/1024).toFixed(2)} MB</td><td>{shortDate(a.created_at)}</td><td><button className="ghost" type="button" onClick={()=>void downloadAttachment(a)}>Otevřít</button> <button className="ghost dangerText" type="button" onClick={()=>void deleteAttachment(a)}>Smazat</button></td></tr>)}</tbody></table></div></div>}
-    {tab==="import"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">DATA MIGRATION</p><h2>Import poptávek z CSV</h2></div><span>Max. 500 řádků</span></div><p className="opsHelp">Nahrajte CSV z Excelu. Podporujeme oddělovač středník nebo čárku, české i anglické názvy sloupců. Povinné sloupce: Jméno, E-mail, Služba a Popis. Zákazníci se stejným e-mailem se sloučí.</p><label className="fileDrop">Vybrat CSV soubor<input type="file" accept=".csv,text/csv" disabled={busy} onChange={e=>void importFile(e.target.files?.[0])}/></label>{importSummary&&<p className="success">{importSummary}</p>}</div>}
+    {tab==="import"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">DATA MIGRATION</p><h2>Import poptávek z CSV</h2></div><span>Max. 500 řádků</span></div><p className="opsHelp">Nahrajte CSV z Excelu. Podporujeme oddělovač středník nebo čárku, české i anglické názvy sloupců. Povinné sloupce: Jméno, E-mail, Služba a Popis. Zákazníci se stejným e-mailem se sloučí.</p><label className="fileDrop">Vybrat CSV soubor<input type="file" accept=".csv,text/csv" disabled={busy} onChange={e=>void importFile(e.target.files?.[0])}/></label>{importSummary&&<p className="success">{importSummary}</p>}
+      {pendingImportRows.length>0&&<div className="opsImportPreview">
+        <p><strong>{pendingImportRows.length} řádků připraveno k importu.</strong> Zkontrolujte náhled před uložením.</p>
+        {duplicateImportEmails.length>0&&<p className="opsImportWarning">Pozor: {duplicateImportEmails.length} e-mailových adres se v souboru opakuje. Každý řádek vytvoří samostatnou poptávku; zákaznický kontakt se sloučí podle e-mailu.</p>}
+        <div className="opsTableWrap"><table className="opsTable"><thead><tr><th>JMÉNO</th><th>E-MAIL</th><th>SLUŽBA</th><th>STAV</th><th>HODNOTA</th></tr></thead><tbody>{pendingImportRows.slice(0,10).map((row,index)=><tr key={index}><td>{row.full_name}</td><td>{row.email}</td><td>{row.service_type}</td><td>{statusOptions.find(option=>option.value===row.status)?.label??"Nová poptávka"}</td><td>{row.estimated_value||"—"} {row.currency||"CZK"}</td></tr>)}</tbody></table></div>
+        {pendingImportRows.length>10&&<p className="opsHelp">Zobrazeno prvních 10 z {pendingImportRows.length} řádků.</p>}
+        <div className="opsImportActions"><button className="primary" type="button" disabled={busy} onClick={()=>void confirmImport()}>Potvrdit import {pendingImportRows.length} poptávek</button><button className="ghost" type="button" disabled={busy} onClick={()=>{setPendingImportRows([]);setDuplicateImportEmails([]);setImportSummary("Import byl zrušen.");}}>Zrušit</button></div>
+      </div>}
+    </div>}
     {tab==="tym"&&admin&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">ACCESS CONTROL</p><h2>Uživatelé a role</h2></div><span>{profiles.length} účtů</span></div><p className="opsHelp">Role určují přístup do CRM. Změny rolí může provádět pouze administrátor. Nový účet musí být nejprve vytvořen v Supabase Auth.</p><div className="opsTableWrap"><table className="opsTable"><thead><tr><th>E-MAIL</th><th>ROLE</th><th>ZMĚNIT ROLI</th></tr></thead><tbody>{profiles.map(p=><tr key={p.id}><td>{p.email}</td><td>{p.role}</td><td><select value={p.role} onChange={e=>void changeRole(p,e.target.value)}><option value="admin">Administrátor</option><option value="manager">Manažer</option><option value="worker">Pracovník</option><option value="user">Bez přístupu</option></select></td></tr>)}</tbody></table></div></div>}
     {tab==="audit"&&manager&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">SECURITY & TRACEABILITY</p><h2>Historie změn</h2></div><span>Posledních {audit.length} událostí</span></div><div className="opsTableWrap"><table className="opsTable"><thead><tr><th>ČAS</th><th>OBJEKT</th><th>AKCE</th><th>ID ZÁZNAMU</th><th>UŽIVATEL</th></tr></thead><tbody>{audit.map(a=><tr key={a.id}><td>{shortDate(a.occurred_at)}</td><td>{a.entity_type}</td><td>{a.action}</td><td>{a.entity_id}</td><td>{profiles.find(p=>p.id===a.actor_id)?.email??"Systém / neznámý"}</td></tr>)}</tbody></table></div></div>}
   </section>;
