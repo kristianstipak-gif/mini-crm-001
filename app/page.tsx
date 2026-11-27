@@ -62,7 +62,7 @@ export default function Home() {
     }
     const { data: profile, error: roleError } = await supa
       .from("profiles")
-      .select("id")
+      .select("id,role")
       .eq("id", userResult.user.id)
       .maybeSingle();
     if (roleError || !profile || !["admin","manager","worker"].includes(profile.role)) {
