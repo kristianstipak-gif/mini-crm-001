@@ -22,6 +22,8 @@
 
 ## Provozní úkoly po předání
 
+- Pracovní provozní postupy pro žádosti osob, incidenty, přístupy, zálohy a pravidelné kontroly jsou připraveny v [docs/PROVOZNI-POSTUPY.md](https://github.com/kristianstipak-gif/mini-crm-001/blob/main/docs/PROVOZNI-POSTUPY.md); správce je musí potvrdit a doplnit odpovědnou osobu.
+
 1. **Zálohy:** v GitHubu otevřít Settings → Secrets and variables → Actions a vytvořit secret `SUPABASE_DB_URL` z databázového connection stringu Supabase. Poté spustit Actions → Supabase database backup → Run workflow. Zkontrolovat úspěšný běh a artifact se soubory `roles.sql`, `schema.sql`, `data.sql`. Jednu kopii uložit mimo GitHub do šifrovaného úložiště. Nikdy nevkládat connection string do chatu ani do repozitáře.
 2. **MFA:** správce má zapnout vícefaktorové ověření pro Supabase a účty poskytovatelů infrastruktury. Při poslední kontrole nebyl v Supabase Auth registrován žádný MFA faktor. MFA nezapínat způsobem, který by zablokoval jediný administrátorský účet.
 3. **Veřejný formulář:** provést jedno skutečné testovací odeslání po úspěšném lidském Turnstile ověření; ověřit záznam v administraci a poté testovací poptávku odstranit.
