@@ -162,10 +162,16 @@ using (private.is_crm_manager());
 
 drop policy if exists "CRM staff read communication" on public.communication_logs;
 create policy "CRM staff read communication" on public.communication_logs for select to authenticated
-using (private.has_crm_access());
+using (private.is_crm_manager() or exists (
+  select 1 from public.crm_tasks t where t.inquiry_id=communication_logs.inquiry_id and t.assigned_to=auth.uid()
+));
 drop policy if exists "CRM staff add communication" on public.communication_logs;
 create policy "CRM staff add communication" on public.communication_logs for insert to authenticated
-with check (private.has_crm_access() and created_by=auth.uid());
+with check (created_by=auth.uid() and (
+  private.is_crm_manager() or exists (
+    select 1 from public.crm_tasks t where t.inquiry_id=communication_logs.inquiry_id and t.assigned_to=auth.uid()
+  )
+));
 drop policy if exists "CRM managers update communication" on public.communication_logs;
 create policy "CRM managers update communication" on public.communication_logs for update to authenticated
 using (private.is_crm_manager()) with check (private.is_crm_manager());
