@@ -13,7 +13,7 @@ Tento dokument popisuje automatické úlohy v repozitáři. Stav je nutné ově�
 | Dependabot npm | Každé pondělí 07:13 Europe/Prague | Navrhuje aktualizace npm závislostí přes pull requesty | Neinstaluje aktualizace přímo do produkce |
 | Dependabot GitHub Actions | Každé pondělí 07:19 Europe/Prague | Navrhuje aktualizace verzí GitHub Actions | Neprovádí automatické sloučení |
 | Supabase retention cleanup | Denně 02:15 UTC | Maže neuzavřené poptávky po nastavené retenční lhůtě | Neodstraňuje přijaté/dokončené zakázky |
-| Supabase database backup | Každý den 03:30 UTC a ručně | Exportuje role, schéma a data jako artifact na 30 dní | Dokud není nastaven GitHub secret SUPABASE_DB_URL a ověřen úspěšný běh, není zálohování potvrzené |
+| Supabase database backup | Každý den 03:30 UTC a ručně | Exportuje role, schéma a data jako artifact na 30 dní | Bez secretu SUPABASE_DB_URL se běh bezpečně přeskočí s varováním; dokud není secret nastaven a artifact ověřen, zálohování není potvrzené |
 
 ## Důležité provozní limity
 
