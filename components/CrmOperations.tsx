@@ -253,8 +253,31 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
     if(e1) setError(e1.message); else {setMessage("Role uživatele byla změněna.");await load();}
   }
 
+  const reportStages = statusOptions.map(stage => ({
+    ...stage,
+    count: inquiries.filter(i => i.status === stage.value).length,
+    value: inquiries.filter(i => i.status === stage.value).reduce((sum,i) => sum + Number(i.estimated_value ?? 0),0),
+    currencies: [...new Set(inquiries.filter(i => i.status === stage.value && i.estimated_value != null).map(i => i.currency ?? "CZK"))]
+  }));
+  const reportSources = Object.entries(inquiries.reduce<Record<string,number>>((acc,i) => {
+    const source = (i.source ?? "web").trim() || "Neurčeno";
+    acc[source] = (acc[source] ?? 0) + 1;
+    return acc;
+  },{})).sort((a,b) => b[1]-a[1]);
+  const wonCount = inquiries.filter(i => i.status === "accepted" || i.status === "completed").length;
+  const lostCount = inquiries.filter(i => i.status === "rejected").length;
+  const closedCount = wonCount + lostCount;
+  const winRate = closedCount ? Math.round(wonCount / closedCount * 100) : 0;
+  const nowMs = Date.now();
+  const dueFollowups = inquiries.filter(i => i.next_follow_up_at && new Date(i.next_follow_up_at).getTime() <= nowMs && !["accepted","completed","rejected"].includes(i.status));
+  const lostReasons = Object.entries(inquiries.filter(i => i.status === "rejected" && i.lost_reason?.trim()).reduce<Record<string,number>>((acc,i) => {
+    const reason = i.lost_reason!.trim();
+    acc[reason] = (acc[reason] ?? 0) + 1;
+    return acc;
+  },{})).sort((a,b) => b[1]-a[1]).slice(0,8);
+
   const nav = [
-    ["zakazky","Zakázky"],["ukoly","Úkoly"],["komunikace","Komunikace"],["nabidky","Nabídky"],
+    ["prehledy","Přehledy"],["zakazky","Zakázky"],["ukoly","Úkoly"],["komunikace","Komunikace"],["nabidky","Nabídky"],
     ["import","Import dat"],["prilohy","Přílohy"],["tym","Tým a role"],["audit","Historie změn"]
   ].filter(([key]) => (key!=="tym"||admin)&&(key!=="audit"||manager)&&(key!=="nabidky"||manager)&&(key!=="import"||manager)&&(key!=="prilohy"||manager));
 
@@ -267,6 +290,22 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
     </div>
     <nav className="opsTabs" aria-label="CRM moduly">{nav.map(([key,label])=><button key={key} className={tab===key?"active":""} onClick={()=>setTab(key)}>{label}</button>)}</nav>
     {message&&<p className="success">{message}</p>}{error&&<p className="error">{error}</p>}
+    {tab==="prehledy"&&<div className="opsPanel">
+      <div className="opsPanelHead"><div><p className="eyebrow">SALES ANALYTICS</p><h2>Obchodní přehledy</h2></div><span>Aktuální dostupná data</span></div>
+      <div className="opsReportCards">
+        <article><span>VŠECHNY POPTÁVKY</span><strong>{inquiries.length}</strong><small>V evidenci</small></article>
+        <article><span>ÚSPĚŠNOST UZAVŘENÍ</span><strong>{winRate} %</strong><small>{wonCount} vyhraných z {closedCount} uzavřených</small></article>
+        <article><span>ČEKÁ NA KONTAKT</span><strong>{dueFollowups.length}</strong><small>Termín kontaktu už nastal</small></article>
+        <article><span>PO TERMÍNU</span><strong>{overdueTasks}</strong><small>Neuzavřené úkoly</small></article>
+      </div>
+      <div className="opsReportGrid">
+        <section><h3>Poptávky podle stavu</h3><div className="opsReportList">{reportStages.map(stage=><div className="opsReportRow" key={stage.value}><span>{stage.label}</span><div className="opsReportTrack"><i style={{width:(inquiries.length?stage.count/inquiries.length*100:0)+"%"}}/></div><b>{stage.count}</b></div>)}</div></section>
+        <section><h3>Zdroje poptávek</h3>{reportSources.length?<div className="opsReportList">{reportSources.map(([source,count])=><div className="opsReportRow" key={source}><span>{source}</span><div className="opsReportTrack"><i style={{width:(inquiries.length?count/inquiries.length*100:0)+"%"}}/></div><b>{count}</b></div>)}</div>:<p className="opsHelp">Zatím nejsou dostupné údaje o zdrojích.</p>}</section>
+        <section><h3>Důvody zamítnutí</h3>{lostReasons.length?<div className="opsReportList">{lostReasons.map(([reason,count])=><div className="opsReportRow" key={reason}><span title={reason}>{reason}</span><div className="opsReportTrack"><i style={{width:(lostCount?count/lostCount*100:0)+"%"}}/></div><b>{count}</b></div>)}</div>:<p className="opsHelp">Důvody zamítnutí zatím nejsou vyplněné.</p>}</section>
+        <section><h3>Kontakty po termínu</h3>{dueFollowups.length?<div className="opsReportList">{dueFollowups.slice(0,8).map(i=><div className="opsReportFollowup" key={i.id}><div><strong>{i.customers.full_name}</strong><small>{i.service_type}</small></div><span>{shortDate(i.next_follow_up_at??null)}</span></div>)}</div>:<p className="opsHelp">Žádný další kontakt není po termínu.</p>}</section>
+      </div>
+      <p className="opsHelp">Úspěšnost se počítá pouze z uzavřených poptávek (přijato, dokončeno, zamítnuto). Hodnoty v různých měnách se nesčítají do jedné částky. Přehled respektuje oprávnění přihlášeného uživatele.</p>
+    </div>}
     {tab==="zakazky"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">DEAL MANAGEMENT</p><h2>Obchodní údaje zakázky</h2></div><select value={selectedInquiry} onChange={e=>setSelectedInquiry(e.target.value)}>{inquiries.map(i=><option key={i.id} value={i.id}>{i.customers.full_name} · {i.service_type}</option>)}</select></div>
       {selected&&manager?<form className="opsForm" onSubmit={saveInquiry}>
         <label>Odhadovaná hodnota<input type="number" min="0" step="0.01" value={dealForm.estimated_value} onChange={e=>setDealForm({...dealForm,estimated_value:e.target.value})}/></label>
