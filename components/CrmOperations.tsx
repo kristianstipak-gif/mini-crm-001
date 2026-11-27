@@ -15,6 +15,15 @@ type Quote = { id: string; inquiry_id: string; quote_number: string; amount: num
 type Profile = { id: string; email: string; role: string };
 type Attachment = { id:string; inquiry_id:string; quote_id:string|null; file_name:string; storage_path:string; mime_type:string|null; file_size:number; created_at:string };
 
+const statusOptions = [
+  {value:"new",label:"Nová"},
+  {value:"contacted",label:"Kontaktováno"},
+  {value:"offer_sent",label:"Nabídka odeslána"},
+  {value:"accepted",label:"Přijato"},
+  {value:"completed",label:"Dokončeno"},
+  {value:"rejected",label:"Zamítnuto"},
+];
+
 const money = (value: number, currency = "CZK") => new Intl.NumberFormat("cs-CZ", { style: "currency", currency }).format(value);
 const shortDate = (value: string | null) => value ? new Intl.DateTimeFormat("cs-CZ", { dateStyle: "medium" }).format(new Date(value)) : "—";
 
@@ -175,7 +184,7 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
         const item=Object.fromEntries(Object.entries(idx).map(([key,index])=>[key,index>=0?row[index]??"": ""])) as Record<string,string>;
         if(idx.status>=0) {
           const raw=(item.status??"").trim().toLocaleLowerCase("cs");
-          item.status=statuses.find(option=>option.value===raw||option.label.toLocaleLowerCase("cs")===raw)?.value??"new";
+          item.status=statusOptions.find(option=>option.value===raw||option.label.toLocaleLowerCase("cs")===raw)?.value??"new";
         }
         return item;
       });
