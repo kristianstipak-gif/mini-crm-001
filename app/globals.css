@@ -33,3 +33,50 @@
 @media(max-width:600px){.cookieNotice{left:10px;right:10px;bottom:10px;display:block;padding:15px}.cookieNoticeButton{margin-top:12px;width:100%}.legalShell{padding:25px 19px 65px}.legalBack{margin-bottom:30px}.legalShell p,.legalShell li{font-size:13px}.footerLegal{justify-content:flex-start;width:100%}footer{align-items:flex-start}}
 
 .turnstileWrap{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:74px;padding-top:2px}.turnstileWrap span{font-size:10px;color:#89938c}.actions{flex-wrap:wrap}.actions button{white-space:nowrap}
+
+/* CRM operations workspace */
+.crmOps{margin:0 0 24px}
+.opsMetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
+.opsMetrics article{background:#fff;border:1px solid var(--line);border-radius:9px;padding:17px}
+.opsMetrics article>span{display:block;color:#87928a;font:9px var(--mono);letter-spacing:1px}
+.opsMetrics article strong{display:block;font:700 23px var(--display);letter-spacing:-.7px;margin:10px 0 4px;overflow-wrap:anywhere}
+.opsMetrics article small{font-size:10px;color:#89938c}
+.opsTabs{display:flex;gap:7px;overflow-x:auto;padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.opsTabs button{flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 13px;color:#65746a;font-size:11px}
+.opsTabs button.active{background:var(--green);border-color:var(--green);color:#fff}
+.opsPanel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:20px}
+.opsPanelHead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
+.opsPanelHead .eyebrow{margin-bottom:7px}
+.opsPanelHead h2{font:700 20px var(--display);margin:0;letter-spacing:-.5px}
+.opsPanelHead>span{font:10px var(--mono);color:#7b887f;background:#f2f5f1;border-radius:20px;padding:6px 9px;white-space:nowrap}
+.opsPanelHead select{max-width:330px}
+.opsForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:16px 0 22px;padding:17px;background:#f8faf7;border:1px solid #e8ede7;border-radius:8px}
+.opsForm label{min-width:0}
+.opsForm .opsWide{grid-column:1/-1}
+.opsForm button{justify-self:start}
+.opsTableWrap{overflow-x:auto;margin-top:18px}
+.opsTable{width:100%;border-collapse:collapse;text-align:left;min-width:640px}
+.opsTable th{font:9px var(--mono);letter-spacing:.8px;color:#89948c;padding:11px;border-bottom:1px solid var(--line)}
+.opsTable td{font-size:11px;padding:12px 11px;border-bottom:1px solid #edf0ec;vertical-align:middle}
+.opsTable select{min-width:125px;padding:8px;font-size:10px}
+.opsTaskList{display:grid;gap:9px}
+.opsTask{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border:1px solid var(--line);border-radius:8px}
+.opsTask.overdue{border-color:#e8c6bd;background:#fffaf8}
+.opsTask strong{font-size:12px}
+.opsTask p{font-size:10px;color:#66746b;margin:5px 0}
+.opsTask small{font-size:9px;color:#89938c}
+.opsTask>div:last-child{display:flex;align-items:center;gap:8px}
+.opsTask select{width:auto;min-width:110px;padding:8px;font-size:10px}
+.taskState{font-size:9px;padding:6px 8px;border-radius:20px;background:#eef2ed;color:#65746a;white-space:nowrap}
+.taskState.done{background:#e8f4ec;color:#34714a}.taskState.in_progress{background:#eaf1ff;color:#42628f}
+.opsTimeline{display:grid;gap:0;margin-top:22px}
+.opsTimeline article{position:relative;display:grid;grid-template-columns:14px 1fr;gap:12px;padding:0 0 18px}
+.timelineDot{width:9px;height:9px;border-radius:50%;background:#78917d;margin-top:4px;box-shadow:0 0 0 4px #edf3ed}
+.opsTimeline article strong{font-size:12px}
+.opsTimeline article small{display:block;color:#8a958d;font-size:9px;margin-top:4px}
+.opsTimeline article p{font-size:11px;line-height:1.55;color:#5d6b62;margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.opsHelp{font-size:11px;line-height:1.65;color:#718077;max-width:760px}
+.fileDrop{display:block;border:1px dashed #b8c5b9;background:#f8faf7;border-radius:8px;padding:24px;text-align:center;color:#45604d;font-size:12px;margin:16px 0}
+.fileDrop input{display:block;max-width:100%;margin:12px auto 0;border:0;background:transparent}
+@media(max-width:850px){.opsMetrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.opsMetrics{gap:8px}.opsMetrics article{padding:13px}.opsMetrics article strong{font-size:19px}.opsPanel{padding:15px}.opsPanelHead{flex-direction:column}.opsPanelHead select{max-width:none}.opsForm{grid-template-columns:1fr;padding:12px}.opsForm .opsWide{grid-column:auto}.opsTask{align-items:flex-start;flex-direction:column}.opsTask>div:last-child{width:100%;justify-content:space-between}.opsTask select{flex:1}}
