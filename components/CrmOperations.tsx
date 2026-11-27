@@ -22,11 +22,18 @@ function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [], cell = "", quoted = false;
   const source = text.replace(/^\uFEFF/, "");
+  let semicolons = 0, commas = 0, headerQuoted = false;
+  for (let i = 0; i < source.length && source[i] !== "\n" && source[i] !== "\r"; i++) {
+    if (source[i] === '"') headerQuoted = !headerQuoted;
+    else if (!headerQuoted && source[i] === ";") semicolons++;
+    else if (!headerQuoted && source[i] === ",") commas++;
+  }
+  const delimiter = semicolons >= commas ? ";" : ",";
   for (let i = 0; i < source.length; i++) {
     const ch = source[i];
     if (ch === '"' && quoted && source[i + 1] === '"') { cell += '"'; i++; }
     else if (ch === '"') quoted = !quoted;
-    else if ((ch === ";" || ch === ",") && !quoted) { row.push(cell.trim()); cell = ""; }
+    else if (ch === delimiter && !quoted) { row.push(cell.trim()); cell = ""; }
     else if ((ch === "\n" || ch === "\r") && !quoted) {
       if (ch === "\r" && source[i + 1] === "\n") i++;
       row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = "";
@@ -162,7 +169,7 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
       const normalize=(s:string)=>s.toLocaleLowerCase("cs").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
       const headers=matrix[0].map(normalize);
       const find=(...names:string[])=>headers.findIndex(h=>names.some(n=>h===normalize(n)));
-      const idx={full_name:find("Jméno","Jméno a příjmení","full_name","name"),company:find("Společnost","company"),email:find("E-mail","email"),phone:find("Telefon","phone"),service_type:find("Služba","Typ služby","service_type"),description:find("Popis","description"),source:find("Zdroj","source")};
+      const idx={full_name:find("Jméno","Jméno a příjmení","full_name","name"),company:find("Společnost","company"),email:find("E-mail","email"),phone:find("Telefon","phone"),service_type:find("Služba","Typ služby","service_type"),description:find("Popis","description"),estimated_value:find("Hodnota","estimated_value"),currency:find("Měna","currency"),expected_close_date:find("Termín uzavření","expected_close_date"),next_follow_up_at:find("Další kontakt","next_follow_up_at"),source:find("Zdroj","source"),tags:find("Štítky","tags"),lost_reason:find("Důvod zamítnutí","lost_reason")};
       for(const required of ["full_name","email","service_type","description"] as const) if(idx[required]<0) throw new Error("Chybí povinný sloupec: "+required);
       const rows=matrix.slice(1).filter(row=>row.some(Boolean)).map(row=>Object.fromEntries(Object.entries(idx).map(([key,index])=>[key,index>=0?row[index]??"": ""])));
       if(rows.length>500) throw new Error("Najednou lze importovat maximálně 500 řádků.");
