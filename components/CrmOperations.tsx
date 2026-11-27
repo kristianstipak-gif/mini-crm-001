@@ -63,6 +63,7 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [audit, setAudit] = useState<{id:number;entity_type:string;entity_id:string;action:string;actor_id:string|null;occurred_at:string}[]>([]);
   const [selectedInquiry, setSelectedInquiry] = useState("");
+  const [nowMs, setNowMs] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -94,6 +95,7 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
   },[client,manager]);
 
   useEffect(() => { void load(); },[load]);
+  useEffect(() => { setNowMs(Date.now()); },[]);
   useEffect(() => { if(!selectedInquiry && inquiries.length) setSelectedInquiry(inquiries[0].id); },[inquiries,selectedInquiry]);
 
   const selected = inquiries.find(i => i.id === selectedInquiry);
@@ -282,8 +284,6 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
   const reportStages = statusOptions.map(stage => ({
     ...stage,
     count: inquiries.filter(i => i.status === stage.value).length,
-    value: inquiries.filter(i => i.status === stage.value).reduce((sum,i) => sum + Number(i.estimated_value ?? 0),0),
-    currencies: [...new Set(inquiries.filter(i => i.status === stage.value && i.estimated_value != null).map(i => i.currency ?? "CZK"))]
   }));
   const reportSources = Object.entries(inquiries.reduce<Record<string,number>>((acc,i) => {
     const source = (i.source ?? "web").trim() || "Neurčeno";
@@ -294,7 +294,6 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
   const lostCount = inquiries.filter(i => i.status === "rejected").length;
   const closedCount = wonCount + lostCount;
   const winRate = closedCount ? Math.round(wonCount / closedCount * 100) : 0;
-  const nowMs = Date.now();
   const dueFollowups = inquiries.filter(i => i.next_follow_up_at && new Date(i.next_follow_up_at).getTime() <= nowMs && !["accepted","completed","rejected"].includes(i.status));
   const lostReasons = Object.entries(inquiries.filter(i => i.status === "rejected" && i.lost_reason?.trim()).reduce<Record<string,number>>((acc,i) => {
     const reason = i.lost_reason!.trim();
