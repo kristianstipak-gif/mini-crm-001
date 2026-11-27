@@ -62,3 +62,11 @@ Do not claim unperformed testing or invent development hours. Record actual time
 - Production migration history and reconciliation warning: docs/MIGRATION-STATE.md.
 
 **Handover status (26 Nov 2026):** the controller, Lukáš Huk, has confirmed approval of the legal pages, public contact email and current retention approach, as relayed by the project owner. Accepted/completed inquiries and contract/accounting records are deliberately not auto-deleted; apply the legally required retention period according to document category. Remaining technical handover actions: configure and verify the first database backup, enable administrator MFA, complete one real Turnstile inquiry test, archive provider DPAs, and finish the cookie/storage audit. The retention clock for eligible unclosed inquiries starts from the admin's recorded contact date, or from inquiry creation if no contact is recorded. The application does not send data-subject request notifications. These implementation documents are not legal advice or a certification of GDPR compliance.
+
+
+## Automatizace a provozní monitoring
+- CI workflow `.github/workflows/ci.yml`: při každém push/PR do `main` spouští ESLint a produkční build. Používá pouze placeholder veřejných proměnných a nepřipojuje se k produkční databázi.
+- Denní monitor `.github/workflows/site-monitor.yml`: kontroluje dostupnost homepage a tří veřejných právních stránek.
+- Dependabot `.github/dependabot.yml`: každý týden navrhuje aktualizace npm balíčků a GitHub Actions přes pull requesty; nic automaticky neslučuje.
+- Přehled triggerů, omezení a ručních kroků: [docs/AUTOMATIZACE.md](docs/AUTOMATIZACE.md).
+- Zálohování zůstává podmíněno nastavením secretu `SUPABASE_DB_URL` a prvním úspěšným během.
