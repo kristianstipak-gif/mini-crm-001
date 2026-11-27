@@ -8,6 +8,9 @@ updates:
       time: "07:13"
       timezone: "Europe/Prague"
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     labels:
       - dependencies
     commit-message:
@@ -21,6 +24,9 @@ updates:
       time: "07:19"
       timezone: "Europe/Prague"
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     labels:
       - dependencies
       - automation
