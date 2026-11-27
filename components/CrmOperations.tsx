@@ -16,8 +16,8 @@ type Profile = { id: string; email: string; role: string };
 type Attachment = { id:string; inquiry_id:string; quote_id:string|null; file_name:string; storage_path:string; mime_type:string|null; file_size:number; created_at:string };
 
 const statusOptions = [
-  {value:"new",label:"Nová"},
-  {value:"contacted",label:"Kontaktováno"},
+  {value:"new",label:"Nová poptávka"},
+  {value:"contacted",label:"Kontaktován"},
   {value:"offer_sent",label:"Nabídka odeslána"},
   {value:"accepted",label:"Přijato"},
   {value:"completed",label:"Dokončeno"},
