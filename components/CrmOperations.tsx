@@ -122,8 +122,14 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
   }
 
   async function changeTask(task: Task, patch: Partial<Task>) {
-    const now=new Date().toISOString();\n    const {error:e1}=await client.from("crm_tasks").update({...patch,updated_at:now,...(patch.status==="done"?{completed_at:now}:patch.status?{completed_at:null}:{})}).eq("id",task.id);
-    if(e1) setError(e1.message); else await load();
+    const now = new Date().toISOString();
+    const update = {
+      ...patch,
+      updated_at: now,
+      ...(patch.status === "done" ? { completed_at: now } : patch.status ? { completed_at: null } : {})
+    };
+    const { error: updateError } = await client.from("crm_tasks").update(update).eq("id", task.id);
+    if (updateError) setError(updateError.message); else await load();
   }
 
   async function createActivity(e: FormEvent) {
