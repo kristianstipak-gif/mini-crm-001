@@ -4,7 +4,7 @@
 
 Repozitář obsahuje workflow `.github/workflows/supabase-backup.yml`.
 
-- Spouštění: každou neděli v 03:30 UTC a ručně přes GitHub Actions → **Supabase database backup** → **Run workflow**.
+- Spouštění: každý den v 03:30 UTC a ručně přes GitHub Actions → **Supabase database backup** → **Run workflow**.
 - Exportuje role, schéma a data do tří SQL souborů.
 - Výstup ukládá jako GitHub Actions artifact na 30 dní.
 - Nezálohuje soubory v Supabase Storage. Aktuální CRM formulář soubory nepřijímá; pokud se Storage začne používat, je nutné doplnit samostatné zálohování objektů.
