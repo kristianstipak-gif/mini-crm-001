@@ -63,5 +63,5 @@ jobs:
           if gh pr view "$branch" --json url >/dev/null 2>&1; then
             gh pr edit "$branch" --title "chore: add reproducible npm lockfile" --body "Adds the npm lockfile generated from the current package.json. Review the dependency tree and CI result before merging."
           else
-            gh pr create --head "$branch" --base main --title "chore: add reproducible npm lockfile" --body "Adds the npm lockfile generated from the current package.json. Review the dependency tree and CI result before merging."
+            echo "::notice::Branch updated. GitHub Actions is not permitted to create pull requests in this repository; create the initial PR from the branch manually."
           fi
