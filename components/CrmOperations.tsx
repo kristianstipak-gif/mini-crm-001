@@ -182,7 +182,7 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
     <nav className="opsTabs" aria-label="CRM moduly">{nav.map(([key,label])=><button key={key} className={tab===key?"active":""} onClick={()=>setTab(key)}>{label}</button>)}</nav>
     {message&&<p className="success">{message}</p>}{error&&<p className="error">{error}</p>}
     {tab==="zakazky"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">DEAL MANAGEMENT</p><h2>Obchodní údaje zakázky</h2></div><select value={selectedInquiry} onChange={e=>setSelectedInquiry(e.target.value)}>{inquiries.map(i=><option key={i.id} value={i.id}>{i.customers.full_name} · {i.service_type}</option>)}</select></div>
-      {selected?<form className="opsForm" onSubmit={saveInquiry}>
+      {selected&&manager?<form className="opsForm" onSubmit={saveInquiry}>
         <label>Odhadovaná hodnota<input type="number" min="0" step="0.01" value={dealForm.estimated_value} onChange={e=>setDealForm({...dealForm,estimated_value:e.target.value})}/></label>
         <label>Měna<select value={dealForm.currency} onChange={e=>setDealForm({...dealForm,currency:e.target.value})}><option>CZK</option><option>EUR</option><option>USD</option><option>GBP</option></select></label>
         <label>Očekávané uzavření<input type="date" value={dealForm.expected_close_date} onChange={e=>setDealForm({...dealForm,expected_close_date:e.target.value})}/></label>
@@ -191,7 +191,7 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
         <label>Štítky (oddělené čárkou)<input value={dealForm.tags} onChange={e=>setDealForm({...dealForm,tags:e.target.value})} placeholder="VIP, urgentní, rekonstrukce"/></label>
         <label className="opsWide">Důvod zamítnutí<textarea value={dealForm.lost_reason} onChange={e=>setDealForm({...dealForm,lost_reason:e.target.value})} rows={2}/></label>
         <button className="primary" disabled={busy}>Uložit údaje zakázky</button>
-      </form>:<p className="empty">Zatím nejsou evidované žádné poptávky.</p>}
+      </form>:<p className="empty">{selected?"Zobrazení údajů zakázky. Úpravy jsou dostupné manažerům a administrátorům.":"Zatím nejsou evidované žádné poptávky."}</p>}
       <div className="opsTableWrap"><table className="opsTable"><thead><tr><th>ZÁKAZNÍK</th><th>HODNOTA</th><th>DALŠÍ KONTAKT</th><th>ZDROJ</th><th>ŠTÍTKY</th></tr></thead><tbody>{inquiries.map(i=><tr key={i.id}><td>{i.customers.full_name}</td><td>{i.estimated_value?money(Number(i.estimated_value),i.currency??"CZK"):"—"}</td><td>{shortDate(i.next_follow_up_at??null)}</td><td>{i.source??"web"}</td><td>{(i.tags??[]).join(", ")||"—"}</td></tr>)}</tbody></table></div>
     </div>}
     {tab==="ukoly"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">FOLLOW-UP & REMINDERS</p><h2>Úkoly a připomínky</h2></div><span>{overdueTasks} po termínu</span></div>
