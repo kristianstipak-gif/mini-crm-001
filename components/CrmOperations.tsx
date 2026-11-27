@@ -66,7 +66,7 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
     ]);
     if(t.error) setError(t.error.message); else setTasks((t.data ?? []) as Task[]);
     if(a.error) setError(a.error.message); else setActivities((a.data ?? []) as Activity[]);
-    if(q.error) setError(q.error.message); else setQuotes((q.data ?? []) as Quote[]);
+    if(q.error && manager) setError(q.error.message); else setQuotes((q.data ?? []) as Quote[]);
     if(p.error) setError(p.error.message); else setProfiles((p.data ?? []) as Profile[]);
     if(l.error && manager) setError(l.error.message); else setAudit((l.data ?? []) as typeof audit);
   },[client,manager]);
