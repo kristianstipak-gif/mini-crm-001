@@ -6,7 +6,7 @@ Tento dokument popisuje automatické úlohy v repozitáři. Stav je nutné ově�
 
 | Automatizace | Spouštění | Co dělá | Co nedělá |
 |---|---|---|---|
-| Bootstrap npm lockfile | Při změně package.json nebo workflow souboru a ručně | Vygeneruje package-lock.json a otevře samostatný PR; nic neslučuje do main | PR je nutné zkontrolovat; GitHub tokenem vytvořený PR nemusí automaticky spustit další workflow |
+| Bootstrap npm lockfile | Při změně package.json nebo workflow souboru a ručně | Vygeneruje package-lock.json a připraví větev; existující PR aktualizuje. Pokud PR ještě neexistuje, je nutné jej vytvořit ručně, protože nastavení repozitáře blokuje tvorbu PR přes GitHub Actions token | PR je nutné zkontrolovat; GitHub tokenem vytvořený PR nemusí automaticky spustit další workflow |
 | CI — lint and build | Každý push do main, PR do main a ručně | Nainstaluje závislosti, spustí ESLint a produkční build | Nenasazuje aplikaci a nepřepisuje produkční data |
 | Production site monitor | Denně 05:17 UTC a ručně | Kontroluje HTTP 200 a neprázdnou odpověď homepage a tří právních stránek | Nekontroluje přihlášení, DB zápisy, Turnstile challenge ani doručení e-mailů |
 | Automation failure alert | Po dokončení CI, monitoru nebo zálohy při výsledku failure | Vytvoří nebo aktualizuje GitHub issue s odkazem na chybný běh | Neopravuje chybu a neposílá samostatný e-mail/SMS |
