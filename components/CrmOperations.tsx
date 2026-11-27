@@ -90,8 +90,10 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
       lost_reason: selected.lost_reason ?? ""
     });
   },[selectedInquiry,selected]);
-  const totalPipeline = inquiries.reduce((sum,i)=>sum+Number(i.estimated_value ?? 0),0);
-  const wonValue = inquiries.filter(i=>i.status==="accepted"||i.status==="completed").reduce((sum,i)=>sum+Number(i.estimated_value ?? 0),0);
+  const totalByCurrency = inquiries.reduce<Record<string,number>>((acc,i)=>{const c=(i.currency??"CZK").trim();acc[c]=(acc[c]??0)+Number(i.estimated_value??0);return acc;},{});
+  const wonByCurrency = inquiries.filter(i=>i.status==="accepted"||i.status==="completed").reduce<Record<string,number>>((acc,i)=>{const c=(i.currency??"CZK").trim();acc[c]=(acc[c]??0)+Number(i.estimated_value??0);return acc;},{});
+  const pipelineText = Object.entries(totalByCurrency).map(([c,v])=>money(v,c)).join(" · ") || money(0);
+  const wonText = Object.entries(wonByCurrency).map(([c,v])=>money(v,c)).join(" · ") || money(0);
   const overdueTasks = tasks.filter(t=>t.status!=="done"&&t.status!=="cancelled"&&t.due_at&&new Date(t.due_at)<new Date()).length;
   const openTasks = tasks.filter(t=>t.status==="open"||t.status==="in_progress").length;
 
@@ -120,7 +122,7 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
   }
 
   async function changeTask(task: Task, patch: Partial<Task>) {
-    const {error:e1}=await client.from("crm_tasks").update({...patch,...(patch.status==="done"?{completed_at:new Date().toISOString()}:{updated_at:new Date().toISOString()})}).eq("id",task.id);
+    const now=new Date().toISOString();\n    const {error:e1}=await client.from("crm_tasks").update({...patch,updated_at:now,...(patch.status==="done"?{completed_at:now}:patch.status?{completed_at:null}:{})}).eq("id",task.id);
     if(e1) setError(e1.message); else await load();
   }
 
@@ -229,8 +231,8 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
 
   return <section className="crmOps">
     <div className="opsMetrics">
-      <article><span>HODNOTA PIPELINE</span><strong>{money(totalPipeline)}</strong><small>Součet zadaných odhadů</small></article>
-      <article><span>PŘIJATÉ ZAKÁZKY</span><strong>{money(wonValue)}</strong><small>Přijato a dokončeno</small></article>
+      <article><span>HODNOTA PIPELINE</span><strong>{pipelineText}</strong><small>Součet zadaných odhadů</small></article>
+      <article><span>PŘIJATÉ ZAKÁZKY</span><strong>{wonText}</strong><small>Přijato a dokončeno</small></article>
       <article><span>OTEVŘENÉ ÚKOLY</span><strong>{openTasks}</strong><small>{overdueTasks} po termínu</small></article>
       <article><span>AKTIVNÍ NABÍDKY</span><strong>{quotes.filter(q=>q.status==="draft"||q.status==="sent").length}</strong><small>{quotes.length} celkem</small></article>
     </div>
