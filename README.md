@@ -42,7 +42,7 @@ The migrations are stored in `supabase/migrations/`. Apply them in filename orde
 - Email notifications, AI-assisted replies and webhook automation are not included.
 - Customer edits currently use simple browser prompts; a dedicated edit modal would be a good next iteration.
 - No automated end-to-end test suite is included yet.
-- A weekly/manual database backup workflow is provided in `.github/workflows/supabase-backup.yml`; it remains inactive until the repository secret `SUPABASE_DB_URL` is configured. GitHub artifacts are retained for 30 days and do not include Supabase Storage objects.
+- A daily/manual database backup workflow is provided in `.github/workflows/supabase-backup.yml`; it remains inactive until the repository secret `SUPABASE_DB_URL` is configured. GitHub artifacts are retained for 30 days and do not include Supabase Storage objects.
 - For a fresh deployment only: create/invite the administrator in Supabase Auth before first login; the current production administrator already exists and has been verified by the owner.
 
 ## Verification
