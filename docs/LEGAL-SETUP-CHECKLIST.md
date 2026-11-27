@@ -15,8 +15,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [x] Denní automatická retenční úloha nasazena přes Supabase Cron; maže neuzavřené stavy po 12 měsících a osiřelé zákaznické záznamy.
 - [x] Správce schválil současný bezpečný režim: přijaté a dokončené zakázky, smluvní dokumentace a účetní doklady se automaticky nemažou. Přesné zákonné retenční lhůty jednotlivých kategorií je nutné vést podle příslušného právního předpisu; CRM je proto nemaže hromadně.
 - [x] První skutečný běh retenční úlohy ověřen 27. 11. 2026 v 02:15 UTC; Supabase Cron hlásí `succeeded` (1 row). Dále pravidelně kontrolovat historii běhů; cron job je aktivní denně v 02:15 UTC / 03:15 CET.
-- [ ] Vytvořit proces pro žádosti subjektů údajů; odpověď standardně do 1 měsíce. Určit odpovědnou osobu, kanál žádostí, ověření identity a evidenci vyřízení.
-- [ ] Vytvořit postup pro incidenty, interní eskalaci a posouzení oznamovací povinnosti; případné oznámení dozorovému úřadu do 72 hodin, pokud jsou splněny podmínky GDPR.
+- [ ] Návrh provozního postupu pro žádosti subjektů údajů a bezpečnostní incidenty je připraven v `docs/PROVOZNI-POSTUPY.md`; Lukáš musí potvrdit odpovědnou osobu, kontaktní kanál a že postup odpovídá reálnému provozu. Odpověď standardně do 1 měsíce; při splnění podmínek lze lhůtu prodloužit. U oznamovatelného incidentu je standardní lhůta dozorovému úřadu do 72 hodin.
 - [ ] Vést záznamy o činnostech zpracování, pokud se na správce vztahuje povinnost podle čl. 30 GDPR.
 
 ## C. Dodavatelé a předávání údajů
