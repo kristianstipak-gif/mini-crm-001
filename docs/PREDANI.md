@@ -16,7 +16,7 @@
 - RLS a přímá oprávnění tabulek byla zpřísněna; anonymní role nemá přímý přístup k CRM tabulkám.
 - Veřejný formulář používá Cloudflare Turnstile ověřovaný server-to-server. Neplatný token byl odmítnut bez vytvoření záznamu. Úspěšné skutečné odeslání člověkem ještě nebylo potvrzeno.
 - Omezení odesílání je 3 úspěšně ověřené poptávky na normalizovaný e-mail za 15 minut.
-- Retenční cron úloha `mini-crm-retention-cleanup` je aktivní každý den v 02:15 UTC. První běh po vytvoření úlohy se očekává 27. 11. 2026 v 02:15 UTC.
+- Retenční cron úloha `mini-crm-retention-cleanup` je aktivní každý den v 02:15 UTC. První skutečný běh 27. 11. 2026 v 02:15 UTC byl ověřen v Supabase jako `succeeded`.
 - Supabase Performance a Health Advisors jsou bez nálezů.
 - Security Advisor hlásí veřejnou SECURITY DEFINER funkci `submit_inquiry` (záměrná pro veřejný formulář) a vypnutou ochranu proti uniklým heslům, která je na aktuálním Free tarifu nedostupná.
 
@@ -28,7 +28,7 @@
 4. **Dodavatelé:** archivovat aktuální DPA / zpracovatelské podmínky Supabase a Vercel a zkontrolovat subdodavatele a případné předávání dat mimo EHP.
 5. **Cookies:** dokončit síťový audit cookies, localStorage, sessionStorage a HTTP response cookies. Při přidání analytiky nebo marketingu znovu posoudit souhlas a texty.
 6. **Migrace:** sjednotit lokální SQL soubory s produkční historií migrací. Do té doby nespouštět `supabase db push` proti produkční databázi.
-7. **Nasazení:** poslední GitHub Vercel status pro dokumentační commit je při sepsání tohoto protokolu `pending`. Vercel API propojení nemá k projektu dostupný přístup. Ověřit ve Vercel dashboardu, že poslední deployment skončil stavem Ready a že produkční web odpovídá očekávanému buildu.
+7. **Nasazení:** GitHub Vercel status check pro kódový commit `6dcee441951fd3b30c94967a24c4e0520ffc37c8` je `success`. Přímé Vercel API propojení nemá k projektu dostupná oprávnění pro načtení detailů deploymentu; při provozní kontrole lze stav ověřit ve Vercel dashboardu.
 
 ## Retence
 
