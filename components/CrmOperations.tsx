@@ -52,6 +52,7 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
   const [activityForm, setActivityForm] = useState({ inquiry_id: "", channel: "note", direction: "internal", subject: "", body: "" });
   const [quoteForm, setQuoteForm] = useState({ inquiry_id: "", amount: "", currency: "CZK", valid_until: "", notes: "" });
   const [importSummary, setImportSummary] = useState("");
+  const [dealForm, setDealForm] = useState({ estimated_value: "", currency: "CZK", expected_close_date: "", next_follow_up_at: "", source: "web", tags: "", lost_reason: "" });
   const manager = role === "admin" || role === "manager";
   const admin = role === "admin";
 
@@ -74,6 +75,17 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
   useEffect(() => { if(!selectedInquiry && inquiries.length) setSelectedInquiry(inquiries[0].id); },[inquiries,selectedInquiry]);
 
   const selected = inquiries.find(i => i.id === selectedInquiry);
+  useEffect(() => {
+    if(selected) setDealForm({
+      estimated_value: selected.estimated_value == null ? "" : String(selected.estimated_value),
+      currency: selected.currency ?? "CZK",
+      expected_close_date: selected.expected_close_date ?? "",
+      next_follow_up_at: selected.next_follow_up_at ? new Date(selected.next_follow_up_at).toISOString().slice(0,16) : "",
+      source: selected.source ?? "web",
+      tags: (selected.tags ?? []).join(", "),
+      lost_reason: selected.lost_reason ?? ""
+    });
+  },[selectedInquiry,selected?.updated_at]);
   const totalPipeline = inquiries.reduce((sum,i)=>sum+Number(i.estimated_value ?? 0),0);
   const wonValue = inquiries.filter(i=>i.status==="accepted"||i.status==="completed").reduce((sum,i)=>sum+Number(i.estimated_value ?? 0),0);
   const overdueTasks = tasks.filter(t=>t.status!=="done"&&t.status!=="cancelled"&&t.due_at&&new Date(t.due_at)<new Date()).length;
@@ -82,11 +94,13 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
   async function saveInquiry(e: FormEvent) {
     e.preventDefault(); if(!selected) return;
     setBusy(true); setError(""); setMessage("");
-    const tags = (document.getElementById("crm-tags") as HTMLInputElement | null)?.value.split(",").map(x=>x.trim()).filter(Boolean) ?? [];
+    const tags = dealForm.tags.split(",").map(x=>x.trim()).filter(Boolean);
     const {error:e1}=await client.from("inquiries").update({
-      estimated_value: selected.estimated_value ?? null, currency: selected.currency || "CZK",
-      expected_close_date: selected.expected_close_date || null, next_follow_up_at: selected.next_follow_up_at || null,
-      source: selected.source || "web", tags, lost_reason: selected.lost_reason || null, updated_at:new Date().toISOString()
+      estimated_value: dealForm.estimated_value === "" ? null : Number(dealForm.estimated_value),
+      currency: dealForm.currency || "CZK",
+      expected_close_date: dealForm.expected_close_date || null,
+      next_follow_up_at: dealForm.next_follow_up_at ? new Date(dealForm.next_follow_up_at).toISOString() : null,
+      source: dealForm.source || "web", tags, lost_reason: dealForm.lost_reason || null, updated_at:new Date().toISOString()
     }).eq("id",selected.id);
     setBusy(false); if(e1) setError(e1.message); else {setMessage("Údaje zakázky byly uloženy."); await onRefresh(); await load();}
   }
@@ -169,13 +183,13 @@ export default function CrmOperations({ client, inquiries, role, onRefresh }: {
     {message&&<p className="success">{message}</p>}{error&&<p className="error">{error}</p>}
     {tab==="zakazky"&&<div className="opsPanel"><div className="opsPanelHead"><div><p className="eyebrow">DEAL MANAGEMENT</p><h2>Obchodní údaje zakázky</h2></div><select value={selectedInquiry} onChange={e=>setSelectedInquiry(e.target.value)}>{inquiries.map(i=><option key={i.id} value={i.id}>{i.customers.full_name} · {i.service_type}</option>)}</select></div>
       {selected?<form className="opsForm" onSubmit={saveInquiry}>
-        <label>Odhadovaná hodnota<input type="number" min="0" step="0.01" value={selected.estimated_value??""} onChange={e=>{const v=e.target.value;void onRefresh;setSelectedInquiry(selected.id);(selected as Inquiry).estimated_value=v===""?null:Number(v);}}/></label>
-        <label>Měna<select value={selected.currency??"CZK"} onChange={e=>{selected.currency=e.target.value;setSelectedInquiry(selected.id);}}><option>CZK</option><option>EUR</option><option>USD</option><option>GBP</option></select></label>
-        <label>Očekávané uzavření<input type="date" value={selected.expected_close_date??""} onChange={e=>{selected.expected_close_date=e.target.value;setSelectedInquiry(selected.id);}}/></label>
-        <label>Další kontakt<input type="datetime-local" value={selected.next_follow_up_at?new Date(selected.next_follow_up_at).toISOString().slice(0,16):""} onChange={e=>{selected.next_follow_up_at=e.target.value?new Date(e.target.value).toISOString():null;setSelectedInquiry(selected.id);}}/></label>
-        <label>Zdroj poptávky<select value={selected.source??"web"} onChange={e=>{selected.source=e.target.value;setSelectedInquiry(selected.id);}}>{["web","telefon","e-mail","doporučení","sociální sítě","osobně","import","jiný"].map(x=><option key={x}>{x}</option>)}</select></label>
-        <label>Štítky (oddělené čárkou)<input id="crm-tags" defaultValue={(selected.tags??[]).join(", ")} placeholder="VIP, urgentní, rekonstrukce"/></label>
-        <label className="opsWide">Důvod zamítnutí<textarea value={selected.lost_reason??""} onChange={e=>{selected.lost_reason=e.target.value;setSelectedInquiry(selected.id);}} rows={2}/></label>
+        <label>Odhadovaná hodnota<input type="number" min="0" step="0.01" value={dealForm.estimated_value} onChange={e=>setDealForm({...dealForm,estimated_value:e.target.value})}/></label>
+        <label>Měna<select value={dealForm.currency} onChange={e=>setDealForm({...dealForm,currency:e.target.value})}><option>CZK</option><option>EUR</option><option>USD</option><option>GBP</option></select></label>
+        <label>Očekávané uzavření<input type="date" value={dealForm.expected_close_date} onChange={e=>setDealForm({...dealForm,expected_close_date:e.target.value})}/></label>
+        <label>Další kontakt<input type="datetime-local" value={dealForm.next_follow_up_at} onChange={e=>setDealForm({...dealForm,next_follow_up_at:e.target.value})}/></label>
+        <label>Zdroj poptávky<select value={dealForm.source} onChange={e=>setDealForm({...dealForm,source:e.target.value})}>{["web","telefon","e-mail","doporučení","sociální sítě","osobně","import","jiný"].map(x=><option key={x}>{x}</option>)}</select></label>
+        <label>Štítky (oddělené čárkou)<input value={dealForm.tags} onChange={e=>setDealForm({...dealForm,tags:e.target.value})} placeholder="VIP, urgentní, rekonstrukce"/></label>
+        <label className="opsWide">Důvod zamítnutí<textarea value={dealForm.lost_reason} onChange={e=>setDealForm({...dealForm,lost_reason:e.target.value})} rows={2}/></label>
         <button className="primary" disabled={busy}>Uložit údaje zakázky</button>
       </form>:<p className="empty">Zatím nejsou evidované žádné poptávky.</p>}
       <div className="opsTableWrap"><table className="opsTable"><thead><tr><th>ZÁKAZNÍK</th><th>HODNOTA</th><th>DALŠÍ KONTAKT</th><th>ZDROJ</th><th>ŠTÍTKY</th></tr></thead><tbody>{inquiries.map(i=><tr key={i.id}><td>{i.customers.full_name}</td><td>{i.estimated_value?money(Number(i.estimated_value),i.currency??"CZK"):"—"}</td><td>{shortDate(i.next_follow_up_at??null)}</td><td>{i.source??"web"}</td><td>{(i.tags??[]).join(", ")||"—"}</td></tr>)}</tbody></table></div>
