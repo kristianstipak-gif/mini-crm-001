@@ -8,6 +8,7 @@ Tento dokument popisuje automatické úlohy v repozitáři. Stav je nutné ově�
 |---|---|---|---|
 | CI — lint and build | Každý push do main, PR do main a ručně | Nainstaluje závislosti, spustí ESLint a produkční build | Nenasazuje aplikaci a nepřepisuje produkční data |
 | Production site monitor | Denně 05:17 UTC a ručně | Kontroluje HTTP 200 a neprázdnou odpověď homepage a tří právních stránek | Nekontroluje přihlášení, DB zápisy, Turnstile challenge ani doručení e-mailů |
+| Automation failure alert | Po dokončení CI, monitoru nebo zálohy při výsledku failure | Vytvoří nebo aktualizuje GitHub issue s odkazem na chybný běh | Neopravuje chybu a neposílá samostatný e-mail/SMS |
 | Dependabot npm | Každé pondělí 07:13 Europe/Prague | Navrhuje aktualizace npm závislostí přes pull requesty | Neinstaluje aktualizace přímo do produkce |
 | Dependabot GitHub Actions | Každé pondělí 07:19 Europe/Prague | Navrhuje aktualizace verzí GitHub Actions | Neprovádí automatické sloučení |
 | Supabase retention cleanup | Denně 02:15 UTC | Maže neuzavřené poptávky po nastavené retenční lhůtě | Neodstraňuje přijaté/dokončené zakázky |
