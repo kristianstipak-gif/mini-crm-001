@@ -64,6 +64,18 @@ create table if not exists public.crm_quotes (
 );
 create index if not exists crm_quotes_inquiry_idx on public.crm_quotes(inquiry_id,created_at desc);
 
+-- Role helpers must exist before policies reference them.
+create or replace function private.has_crm_access()
+returns boolean language sql stable security definer set search_path = ''
+as $
+  select exists(select 1 from public.profiles where id=auth.uid() and role in ('admin','manager','worker'));
+$;
+create or replace function private.is_crm_manager()
+returns boolean language sql stable security definer set search_path = ''
+as $
+  select exists(select 1 from public.profiles where id=auth.uid() and role in ('admin','manager'));
+$;
+
 -- Private file storage for quotes and inquiry documents.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values (
