@@ -70,3 +70,5 @@ Do not claim unperformed testing or invent development hours. Record actual time
 - Dependabot `.github/dependabot.yml`: každý týden navrhuje aktualizace npm balíčků a GitHub Actions přes pull requesty; nic automaticky neslučuje.
 - Přehled triggerů, omezení a ručních kroků: [docs/AUTOMATIZACE.md](docs/AUTOMATIZACE.md).
 - Zálohování zůstává podmíněno nastavením secretu `SUPABASE_DB_URL` a prvním úspěšným během.
+
+- Bootstrap npm lockfile: při změně `package.json` připraví větev s `package-lock.json`; PR #11 byl vytvořen a čeká na kontrolu.
