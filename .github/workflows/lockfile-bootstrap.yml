@@ -61,7 +61,7 @@ jobs:
           git commit -m "chore: add reproducible npm lockfile"
           git push --force origin "$branch"
           if gh pr view "$branch" --json url >/dev/null 2>&1; then
-            gh pr edit "$branch" --title "chore: add reproducible npm lockfile" --body "Adds the npm lockfile generated from the current package.json. Review the dependency tree and CI result before merging."
+            echo "Existing lockfile PR updated with the latest branch commit."
           else
             echo "::notice::Branch updated. GitHub Actions is not permitted to create pull requests in this repository; create the initial PR from the branch manually."
           fi
