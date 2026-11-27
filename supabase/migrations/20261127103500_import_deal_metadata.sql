@@ -41,7 +41,7 @@ begin
       nullif(trim(r->>'next_follow_up_at'),'')::timestamptz,
       coalesce(nullif(trim(r->>'source'),''),'import'),
       case when nullif(trim(r->>'tags'),'') is null then '{}'::text[]
-        else regexp_split_to_array(r->>'tags','\\s*,\\s*') end,
+        else regexp_split_to_array(r->>'tags','\s*,\s*') end,
       nullif(trim(r->>'lost_reason'),'')
     );
     v_count := v_count+1;
