@@ -26,7 +26,8 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [inquiries, setInquiries] = useState<Inquiry[]>([]);\n  const [userRole, setUserRole] = useState("user");
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [userRole, setUserRole] = useState("user");
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [email, setEmail] = useState("");
