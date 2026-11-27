@@ -1,0 +1,44 @@
+name: Production site monitor
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-site-monitor
+  cancel-in-progress: true
+
+jobs:
+  smoke-test:
+    name: Check public website and legal pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check public routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE_URL="https://mini-crm-001.vercel.app"
+          routes=(
+            "/"
+            "/ochrana-osobnich-udaju"
+            "/cookies"
+            "/podminky"
+          )
+          for route in "${routes[@]}"; do
+            echo "Checking ${BASE_URL}${route}"
+            code="$(curl --silent --show-error --location --retry 4 --retry-delay 5 --output /tmp/response.html --write-out '%{http_code}' "${BASE_URL}${route}")"
+            if [[ "$code" != "200" ]]; then
+              echo "::error::${route} returned HTTP ${code}"
+              exit 1
+            fi
+            if [[ ! -s /tmp/response.html ]]; then
+              echo "::error::${route} returned an empty response"
+              exit 1
+            fi
+          done
+          echo "All public routes returned HTTP 200 with non-empty HTML."
