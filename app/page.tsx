@@ -152,7 +152,7 @@ export default function Home() {
       date(i.created_at), i.customers.full_name, i.customers.company ?? "",
       i.customers.email, i.customers.phone ?? "", i.service_type, i.description,
       statuses.find(s => s.value === i.status)?.label ?? i.status, i.estimated_value ?? "", i.currency ?? "CZK",
-      i.next_follow_up_at ? date(i.next_follow_up_at) : "", i.expected_close_date ?? "", i.source ?? "web",
+      i.next_follow_up_at ?? "", i.expected_close_date ?? "", i.source ?? "web",
       (i.tags ?? []).join(", "), i.lost_reason ?? "",
     ]);
     const xml = (value: unknown) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -195,7 +195,7 @@ export default function Home() {
 
   function exportCsv() {
     const rows = [["Datum","Jméno","Společnost","E-mail","Telefon","Služba","Popis","Stav","Hodnota","Měna","Další kontakt","Termín uzavření","Zdroj","Štítky","Důvod zamítnutí"],
-      ...filtered.map(i => [date(i.created_at),i.customers.full_name,i.customers.company,i.customers.email,i.customers.phone,i.service_type,i.description,statuses.find(s=>s.value===i.status)?.label,i.estimated_value,i.currency,i.next_follow_up_at?date(i.next_follow_up_at):"",i.expected_close_date,i.source,(i.tags??[]).join(", "),i.lost_reason])];
+      ...filtered.map(i => [date(i.created_at),i.customers.full_name,i.customers.company,i.customers.email,i.customers.phone,i.service_type,i.description,statuses.find(s=>s.value===i.status)?.label,i.estimated_value,i.currency,i.next_follow_up_at??"",i.expected_close_date,i.source,(i.tags??[]).join(", "),i.lost_reason])];
     const csv = "\uFEFF" + rows.map(row => row.map(escapeCsv).join(";")).join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
