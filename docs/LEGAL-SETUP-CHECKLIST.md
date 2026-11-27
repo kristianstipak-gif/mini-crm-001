@@ -20,8 +20,9 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - [ ] Vést záznamy o činnostech zpracování, pokud se na správce vztahuje povinnost podle čl. 30 GDPR.
 
 ## C. Dodavatelé a předávání údajů
-- [ ] Archivovat DPA / zpracovatelské podmínky Supabase (schválení obsahu aplikace nenahrazuje archivaci smluvních podmínek poskytovatele).
-- [ ] Archivovat DPA / zpracovatelské podmínky Vercel.
+- [ ] Správcem ověřit a archivovat aktuální DPA Supabase (https://supabase.com/legal/customer-resources/data-processing-addendum) a seznam subdodavatelů. Supabase DPA je verzováno 1. 8. 2026; ověřit, že je zahrnuto v příslušném zákaznickém vztahu.
+- [ ] Správcem ověřit a archivovat aktuální DPA Vercel (https://vercel.com/legal/dpa). Aktuální dokument uvádí působnost pro Pro a Enterprise; ověřit tarif a konkrétní smlouvu projektu, protože přímý přístup k projektu/tarifu nebyl dostupný.
+- [ ] Správcem ověřit a archivovat Cloudflare DPA (https://www.cloudflare.com/cloudflare-customer-dpa/) pro Turnstile a aktuální seznam subdodavatelů; DPA v6.4 je účinné od 3. 4. 2026. Pouze osoba oprávněná zastupovat správce smí přijmout závazné podmínky.
 - [ ] Zkontrolovat subdodavatele, regiony, zálohy, logy a retenční dobu Supabase, Vercel a Cloudflare.
 - [ ] Posoudit případné předávání mimo EHP a odpovídající záruky.
 - [ ] Zkontrolovat, kdo má přístup k administraci a databázi; odebrat nepotřebné účty.
