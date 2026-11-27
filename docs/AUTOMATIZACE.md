@@ -1,0 +1,40 @@
+# Mini CRM 001 — automatizace
+
+Tento dokument popisuje automatické úlohy v repozitáři. Stav je nutné ověřovat v GitHub → Actions; samotná existence workflow není důkazem úspěšného běhu.
+
+## Aktivní automatizace po přidání na výchozí větev
+
+| Automatizace | Spouštění | Co dělá | Co nedělá |
+|---|---|---|---|
+| CI — lint and build | Každý push do main, PR do main a ručně | Nainstaluje závislosti, spustí ESLint a produkční build | Nenasazuje aplikaci a nepřepisuje produkční data |
+| Production site monitor | Denně 05:17 UTC a ručně | Kontroluje HTTP 200 a neprázdnou odpověď homepage a tří právních stránek | Nekontroluje přihlášení, DB zápisy, Turnstile challenge ani doručení e-mailů |
+| Dependabot npm | Každé pondělí 07:13 Europe/Prague | Navrhuje aktualizace npm závislostí přes pull requesty | Neinstaluje aktualizace přímo do produkce |
+| Dependabot GitHub Actions | Každé pondělí 07:19 Europe/Prague | Navrhuje aktualizace verzí GitHub Actions | Neprovádí automatické sloučení |
+| Supabase retention cleanup | Denně 02:15 UTC | Maže neuzavřené poptávky po nastavené retenční lhůtě | Neodstraňuje přijaté/dokončené zakázky |
+| Supabase database backup | Každou neděli 03:30 UTC a ručně | Exportuje role, schéma a data jako artifact na 30 dní | Dokud není nastaven GitHub secret SUPABASE_DB_URL a ověřen úspěšný běh, není zálohování potvrzené |
+
+## Důležité provozní limity
+
+- GitHub Actions schedule běží podle cron plánu; GitHub upozorňuje, že naplánované běhy mohou být při vysoké zátěži opožděné.
+- CI používá placeholder veřejné proměnné pouze pro build. Nepřipojuje se k produkční databázi.
+- Veřejný monitor kontroluje pouze dostupnost HTTP stránek; nenahrazuje skutečný test formuláře a administrace.
+- Dependabot vytváří pull requesty. Aktualizace je nutné zkontrolovat a projít CI před sloučením.
+- Backup workflow čeká na repository secret SUPABASE_DB_URL. Tajný connection string nesmí být uložen do repozitáře ani poslán v chatu.
+
+## Ruční kontrola
+
+Otevři GitHub → Actions:
+https://github.com/kristianstipak-gif/mini-crm-001/actions
+
+- Zelená fajfka = běh skončil úspěšně.
+- Červený křížek = otevři běh a zkontroluj první chybový krok.
+- Čekající běh = ještě není potvrzen výsledek.
+
+## Co zůstává ruční
+
+1. Nastavit SUPABASE_DB_URL a ověřit první zálohu.
+2. Zapnout MFA na administrátorském účtu a poskytovatelích.
+3. Provést lidské Turnstile odeslání na běžném zařízení.
+4. Archivovat a potvrdit DPA dodavatelů a dokončit audit cookies.
+5. Sjednotit historii SQL migrací bez přehrávání existujících migrací na produkci.
+6. Provést čtvrtletní test obnovy zálohy do oddělené databáze.
