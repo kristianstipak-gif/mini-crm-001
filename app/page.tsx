@@ -192,7 +192,7 @@ export default function Home() {
   function exportCsv() {
     const rows = [["Datum","Jméno","Společnost","E-mail","Telefon","Služba","Popis","Stav"],
       ...filtered.map(i => [date(i.created_at),i.customers.full_name,i.customers.company,i.customers.email,i.customers.phone,i.service_type,i.description,statuses.find(s=>s.value===i.status)?.label])];
-    const csv = "\uFEFF" + rows.map(row => row.map(escapeCsv).join(";")).join("\\r\\n");
+    const csv = "\uFEFF" + rows.map(row => row.map(escapeCsv).join(";")).join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = "mini-crm-poptavky.csv"; a.click();
