@@ -99,6 +99,10 @@ using (private.is_crm_manager() or (private.has_crm_access() and assigned_to=aut
 drop policy if exists "CRM managers insert tasks" on public.crm_tasks;
 create policy "CRM managers insert tasks" on public.crm_tasks for insert to authenticated
 with check (private.is_crm_manager());
+drop policy if exists "CRM workers update assigned tasks" on public.crm_tasks;
+create policy "CRM workers update assigned tasks" on public.crm_tasks for update to authenticated
+using (private.has_crm_access() and assigned_to=auth.uid())
+with check (private.has_crm_access() and assigned_to=auth.uid());
 drop policy if exists "CRM managers update tasks" on public.crm_tasks;
 create policy "CRM managers update tasks" on public.crm_tasks for update to authenticated
 using (private.is_crm_manager()) with check (private.is_crm_manager());
