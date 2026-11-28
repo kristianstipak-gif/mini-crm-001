@@ -12,12 +12,12 @@
 - Správce Lukáš Huk podle sdělení zadavatele schválil právní dokumenty, veřejný kontaktní e-mail a současný retenční režim.
 - Vlastník projektu potvrdil funkčnost administrátorského přihlášení a administrace. Samostatný opakovaný CRUD test nebyl prováděn.
 - Supabase projekt je ve stavu `ACTIVE_HEALTHY`.
-- V produkční databázi je evidováno 10 aplikovaných migrací.
+- V produkční databázi je evidováno 15 aplikovaných migrací.
 - RLS a přímá oprávnění tabulek byla zpřísněna; anonymní role nemá přímý přístup k CRM tabulkám.
 - Veřejný formulář používá Cloudflare Turnstile ověřovaný server-to-server. Neplatný i chybějící token databázová funkce odmítá před uložením. Úspěšné skutečné odeslání člověkem ještě nebylo potvrzeno; vzdálený automatizovaný prohlížeč neviděl načtený SDK ani iframe, proto je potřeba ověřit widget na běžném zařízení.
 - Omezení odesílání je 3 úspěšně ověřené poptávky na normalizovaný e-mail za 15 minut.
 - Retenční cron úloha `mini-crm-retention-cleanup` je aktivní každý den v 02:15 UTC. První skutečný běh 27. 11. 2026 v 02:15 UTC byl ověřen v Supabase jako `succeeded`.
-- Supabase Performance a Health Advisors jsou bez nálezů.
+- Supabase Health Advisor je bez nálezů. Performance Advisor uvádí 14 dosud nepoužitých indexů (informativní nález); jejich odstranění nyní není doporučeno bez provozních dat.
 - Security Advisor hlásí veřejnou SECURITY DEFINER funkci `submit_inquiry` (záměrná pro veřejný formulář) a vypnutou ochranu proti uniklým heslům, která je na aktuálním Free tarifu nedostupná.
 
 ## Provozní úkoly po předání
@@ -67,3 +67,18 @@ Tyto workflow jsou commitnuté do výchozí větve. Jejich skutečný provozní 
 - Při selhání CI, denního monitoru nebo zálohování automatizace vytvoří či aktualizuje GitHub issue s odkazem na běh; nejde o automatickou opravu ani e-mailovou/SMS notifikaci.
 
 - Automatizace vytvořila pull request [#11 — přidání package-lock.json](https://github.com/kristianstipak-gif/mini-crm-001/pull/11). Před sloučením zkontrolovat změny a CI; nic se neslučuje automaticky.
+
+
+## Aktualizace technického stavu — 28. 11. 2026
+
+- Produkční databáze byla znovu ověřena jako `ACTIVE_HEALTHY`; aktuální historie obsahuje **15 aplikovaných migrací**.
+- Všech 9 aktuálně evidovaných tabulek ve schématu `public` má zapnuté RLS. Úložiště `crm-attachments` je neveřejné a má limit 10 MB na soubor.
+- Retenční cron `mini-crm-retention-cleanup` je aktivní s plánem `15 2 * * *`.
+- Hlavní větev `main` obsahuje commit `c828135db66c5838753835c313cf57cf7176420b` (obnova administrátorského hesla). GitHub CI (ESLint + production build) pro tento commit skončilo úspěšně.
+- GitHub eviduje Vercel status `success` s popisem „Deployment has completed“ pro uvedený commit. Přímé Vercel API připojení však projekt stále neumí načíst, proto doporučujeme ověřit finální alias a obsah stránky přímo ve Vercel Dashboardu a v prohlížeči.
+- Obnova hesla je implementována v kódu. Ještě je nutné v běžném prohlížeči provést celý proces přes doručený e-mailový odkaz a ověřit povolenou Redirect URL v Supabase Auth.
+- Security Advisor upozorňuje na veřejně spustitelnou funkci `submit_inquiry` typu `SECURITY DEFINER`. Toto oprávnění je záměrné pro veřejný formulář; funkce má prázdný search_path, explicitní validaci vstupů, ověřuje Turnstile token a hostname a omezuje počet odeslání. Oprávnění neodebírat bez náhradního řešení, jinak se veřejný formulář rozbije.
+- Supabase Auth eviduje **0 zaregistrovaných MFA faktorů**. MFA tedy není zapnuté / dokončené.
+- Automatické zálohy databáze zatím nejsou potvrzené. Workflow vyžaduje repository secret `SUPABASE_DB_URL` a alespoň jeden úspěšný běh s ověřeným artifactem.
+- Kontrola uniklých hesel je v Auth vypnutá; zapnutí je potřeba posoudit podle dostupnosti funkce v tarifu projektu.
+- Performance Advisor hlásí 14 nepoužitých indexů jako informační upozornění. Bez reprezentativní provozní zátěže je nyní nemažeme.
