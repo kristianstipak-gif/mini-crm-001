@@ -82,3 +82,6 @@ Tyto workflow jsou commitnuté do výchozí větve. Jejich skutečný provozní 
 - Automatické zálohy databáze zatím nejsou potvrzené. Workflow vyžaduje repository secret `SUPABASE_DB_URL` a alespoň jeden úspěšný běh s ověřeným artifactem.
 - Kontrola uniklých hesel je v Auth vypnutá; zapnutí je potřeba posoudit podle dostupnosti funkce v tarifu projektu.
 - Performance Advisor hlásí 14 nepoužitých indexů jako informační upozornění. Bez reprezentativní provozní zátěže je nyní nemažeme.
+
+
+- **Migrace — důležitý rozdíl:** produkční databáze eviduje 15 aplikovaných migrací, ale ve složce `supabase/migrations` je aktuálně jen 12 SQL souborů. V produkční historii jsou navíc záznamy `20261126055520_harden_public_inquiry_validation`, `20261126062144_tighten_function_execute_privileges` a `20261126062636_fix_submit_inquiry_email_validation`, jejichž odpovídající soubory v repozitáři chybí. Jde o drift mezi produkční historií a repozitářem. **Nespouštět `supabase db push` ani automatické přehrání migrací do produkce**, dokud nebude historie bezpečně sjednocena a ověřena.
