@@ -3,6 +3,7 @@
 **Datum:** 26. 11. 2026  
 **Provozovatel / správce:** Lukáš Huk, OSVČ, IČO 74978578  
 **Adresa:** Teplická 27/29, 405 02 Děčín IV-Podmokly  
+**Kontaktní e-mail správce:** huklukas@seznam.cz  
 **Produkční web:** https://mini-crm-001.vercel.app/  
 **Zdrojový repozitář:** https://github.com/kristianstipak-gif/mini-crm-001  
 **Databáze:** Supabase `mairndmehgjibxtfqweg`, region EU West (Irsko)
