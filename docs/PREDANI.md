@@ -1,12 +1,18 @@
 # Mini CRM 001 — předávací protokol
 
-**Datum:** 26. 11. 2026  
+**Datum původního předání:** 27. 11. 2026  
 **Provozovatel / správce:** Lukáš Huk, OSVČ, IČO 74978578  
 **Adresa:** Teplická 27/29, 405 02 Děčín IV-Podmokly  
 **Kontaktní e-mail správce:** huklukas@seznam.cz  
 **Produkční web:** https://mini-crm-001.vercel.app/  
 **Zdrojový repozitář:** https://github.com/kristianstipak-gif/mini-crm-001  
 **Databáze:** Supabase `mairndmehgjibxtfqweg`, region EU West (Irsko)
+
+## Časový výkaz a následné změny
+
+- Vývoj a příprava verze předané 27. 11. 2026: přibližně 20 hodin (odhad skutečně odpracovaného času za období 25.–27. 11. 2026).
+- Dne 28. 11. 2026 se na projektu nepracovalo.
+- Dne 29. 11. 2026 byl dodatečně vytvořen a ověřen samostatný administrátorský účet Lukáše Huka a aktualizován veřejný kontaktní e-mail. Tyto práce nejsou zahrnuty v uvedených 20 hodinách.
 
 ## Potvrzený stav při předání
 
