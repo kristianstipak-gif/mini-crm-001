@@ -6,7 +6,7 @@
 
 ## 1. Žádost osoby o její údaje
 
-**Kontaktní kanál:** kristianstipak@gmail.com nebo písemně na adresu správce uvedenou v zásadách ochrany osobních údajů.
+**Kontaktní kanál:** huklukas@seznam.cz nebo písemně na adresu správce uvedenou v zásadách ochrany osobních údajů.
 
 1. Zaznamenat datum přijetí žádosti, požadovaný úkon a osobu, která žádost vyřizuje.
 2. Přiměřeně ověřit totožnost žadatele. Nevyžadovat více údajů, než je nutné; neposílat kopie osobních dokladů, pokud to není nezbytné.
