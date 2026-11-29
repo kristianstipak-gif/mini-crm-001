@@ -5,7 +5,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 ## A. Identifikace správce — blokuje ostré spuštění
 - [x] Potvrzeno podle dodaného IČO: Lukáš Huk, OSVČ, IČO 74978578.
 - [x] Aktuální adresa potvrzena správcem: Teplická 27/29, 405 02 Děčín IV-Podmokly (Děčín 2).
-- [x] Kontaktní e-mail správce `kristianstipak@gmail.com` zveřejněn a Lukáš Huk schválil jeho použití jako kontaktního kanálu.
+- [x] Kontaktní e-mail správce je `huklukas@seznam.cz` podle aktuálního pokynu zadavatele.
 - [x] Správce potvrdil, že právním správcem je Lukáš Huk jako OSVČ.
 - [x] Správce potvrdil zvolenou identifikaci a rozdělení rolí pro předávaný provoz.
 
@@ -65,7 +65,7 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 - Hosting je na Vercel; konkrétní datové lokace je nutné ověřit podle aktuální konfigurace.
 - Analytické a marketingové integrace nejsou v kódu aplikace záměrně zapojeny.
 - Turnstile, e-mailový rate limit a denní automatické mazání neuzavřených poptávek po 12 měsících jsou implementovány v databázi.
-- Kontaktní e-mail `kristianstipak@gmail.com` je zveřejněn na právních stránkách a v patičce; Lukáš Huk schválil jeho použití.
+- Kontaktní e-mail `huklukas@seznam.cz` je uveden na právních stránkách a v patičce podle aktuálního pokynu zadavatele.
 - Veřejné právní stránky byly živě načteny a obsahují správný e-mail.
 - Vercel API přístup pro čtení deployment metadata vrací 403; produkční obsah je proto ověřen přímým načtením webových stránek, nikoli stavovým záznamem deploymentu.
 - Zbývá ruční test skutečným uživatelem: dokončit Turnstile a odeslat jednu testovací poptávku; následně ji smazat z administrace.
@@ -87,4 +87,4 @@ Interní provozní dokument. Nezveřejňovat návštěvníkům webu. Nejde o pr�
 
 
 ## Potvrzení správce — 26. 11. 2026
-Lukáš Huk potvrdil zadavateli schválení právních dokumentů, veřejného kontaktního e-mailu `kristianstipak@gmail.com` a současného retenčního režimu. Toto potvrzení je zaznamenáno podle sdělení zadavatele. Technické úkoly (MFA, první záloha, skutečný test formuláře, archivace DPA a audit cookies) zůstávají oddělené a nejsou tímto právním schválením automaticky splněny.
+Právní dokumenty a retenční režim byly dříve zaznamenány jako schválené. Veřejný kontaktní e-mail byl následně změněn na `huklukas@seznam.cz` podle aktuálního pokynu zadavatele. Toto potvrzení je zaznamenáno podle sdělení zadavatele. Technické úkoly (MFA, první záloha, skutečný test formuláře, archivace DPA a audit cookies) zůstávají oddělené a nejsou tímto právním schválením automaticky splněny.
