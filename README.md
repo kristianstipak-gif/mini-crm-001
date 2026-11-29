@@ -14,7 +14,7 @@ A lightweight Czech-language CRM for public service inquiries and internal custo
 - Daily Supabase Cron retention job: deletes eligible unclosed inquiries after 12 months from last recorded contact (or creation if no contact is logged); accepted/completed records and contract/accounting documents are deliberately not auto-deleted; follow the controller-approved retention approach and applicable statutory periods by document category.
 - Customer deduplication by normalized email.
 - Admin sign-in with Supabase Auth.
-- Admin role is assigned by a database trigger only to `kristianstipak@gmail.com`.
+- The initial administrator trigger assigns the admin role to `kristianstipak@gmail.com`. Additional administrators, including the production account `huklukas@seznam.cz`, must be granted the `admin` role explicitly by an authorized operator in the database; never rely on the trigger for additional accounts.
 - RLS-protected customer and inquiry records.
 - Dashboard KPIs, latest five inquiries, status pipeline, search, CSV export, customer editing and confirmed deletion.
 - Responsive layout.
@@ -27,7 +27,7 @@ The browser submits public inquiries only through `submit_inquiry()`, a SECURITY
 2. Copy `.env.example` to `.env.local` and set:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (a Supabase publishable key is also accepted)
-3. In Supabase Auth, invite or create `kristianstipak@gmail.com` and set a secure password. The auth trigger assigns the admin role to this exact email.
+3. For a fresh environment, create the initial owner account `kristianstipak@gmail.com`; the trigger assigns that account the admin role. Create additional administrator accounts individually and grant their role explicitly after verifying the exact Auth user. Do not share administrator credentials.
 4. Install and run:
    ```bash
    npm install
