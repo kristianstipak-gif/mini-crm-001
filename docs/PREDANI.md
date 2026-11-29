@@ -76,7 +76,9 @@ Tyto workflow jsou commitnuté do výchozí větve. Jejich skutečný provozní 
 - Automatizace vytvořila pull request [#11 — přidání package-lock.json](https://github.com/kristianstipak-gif/mini-crm-001/pull/11). Před sloučením zkontrolovat změny a CI; nic se neslučuje automaticky.
 
 
-## Aktualizace technického stavu — 28. 11. 2026
+## Doplňující technický kontrolní záznam (28. 11. 2026 — bez odpracovaných hodin)
+
+Tento oddíl zachycuje technický stav uvedený v kontrolním záznamu. **Dne 28. 11. 2026 se na projektu nepracovalo; tento den se nezapočítává do výkazu práce.**
 
 - Produkční databáze byla znovu ověřena jako `ACTIVE_HEALTHY`; aktuální historie obsahuje **15 aplikovaných migrací**.
 - Všech 9 aktuálně evidovaných tabulek ve schématu `public` má zapnuté RLS. Úložiště `crm-attachments` je neveřejné a má limit 10 MB na soubor.
